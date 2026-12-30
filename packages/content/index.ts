@@ -200,3 +200,31 @@ export const data = z
     "Duplicate route",
   );
 export type Data = z.infer<typeof data>;
+
+// The caller must supply a published snapshot and an explicit allowlist.
+// Neither review app supplies a release configuration.
+export function sitemapEntries(release?: {
+  origin: string;
+  published: Data;
+  approvedArticles: string[];
+}) {
+  if (!release) return [];
+  const { origin, published, approvedArticles } = release;
+  if (new URL(origin).protocol !== "https:")
+    throw Error("An HTTPS site origin is required");
+  const pages = published.pages
+    .filter((p) => active.includes(p.routeKey) && !p.seo?.noindex)
+    .map((p) => routes[p.routeKey].path);
+  const guides = published.articles
+    .filter(
+      (a) =>
+        a.date &&
+        approvedArticles.includes(a.slug) &&
+        slug.safeParse(a.slug).success &&
+        !a.seo?.noindex,
+    )
+    .map((a) => "/insights/" + a.slug);
+  return [...new Set([...pages, ...guides])].map((path) => ({
+    url: new URL(path, origin).href,
+  }));
+}

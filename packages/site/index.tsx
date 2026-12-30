@@ -366,3 +366,4 @@ export function Missing() {
     </main>
   );
 }
+export { sitemapEntries } from "@fd/content";

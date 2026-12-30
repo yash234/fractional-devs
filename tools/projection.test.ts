@@ -61,3 +61,21 @@ test("reject collisions, missing content, and gated keys", () => {
   ])
     assert.equal(data.safeParse(invalid).success, false);
 });
+import { sitemapEntries } from "../packages/content";
+test("empty in review, no hidden pages or undated articles at release", () => {
+  assert.deepEqual(sitemapEntries(), []);
+  const urls = sitemapEntries({
+    origin: "https://example.com",
+    published: {
+      ...fixtures,
+      pages: pages.map((p) =>
+        p.routeKey === "about" ? { ...p, seo: { noindex: true } } : p,
+      ),
+    },
+    approvedArticles: articles.map((a) => a.slug),
+  });
+  assert.equal(urls.length, 12);
+  assert.ok(
+    !urls.some(({ url }) => url.includes("/about") || url.includes("/work")),
+  );
+});
