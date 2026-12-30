@@ -29,6 +29,9 @@ importers:
       eslint:
         specifier: 9.39.5
         version: 9.39.5(jiti@2.7.0)(supports-color@8.1.1)
+      groq-js:
+        specifier: 2.0.4
+        version: 2.0.4
       nx:
         specifier: 24.2.1
         version: 24.2.1(typescript@5.9.3)
