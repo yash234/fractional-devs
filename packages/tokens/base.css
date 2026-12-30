@@ -497,3 +497,11 @@ th {
     line-height: 27px;
   }
 }
+[data-brand="framework"] footer .logo span {
+  color: var(--link);
+}
+@media (max-width: 680px) {
+  [data-brand="framework"] header .logo span {
+    color: var(--link);
+  }
+}

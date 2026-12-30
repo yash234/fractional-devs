@@ -1,7 +1,15 @@
 import { children, routes, type Brand, type Page, type Key } from "@fd/content";
 import { Button, Grid, Panel } from "@fd/ui";
-export function Hero({ brand, page, sample }: { brand: Brand; page: Page; sample?:boolean }) {
- const Heading=sample?"div":"h1"
+export function Hero({
+  brand,
+  page,
+  sample,
+}: {
+  brand: Brand;
+  page: Page;
+  sample?: boolean;
+}) {
+  const Heading = sample ? "div" : "h1";
   const volt = brand === "volt";
   return (
     <section className="hero panel">

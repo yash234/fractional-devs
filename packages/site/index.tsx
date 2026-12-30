@@ -250,10 +250,30 @@ export async function Site({
           {home && (
             <section className="stack">
               <h2>Selected expertise</h2>
-              <Services
-                pages={data.pages}
-                ids={["sanity", "next", "aem", "migration"]}
-              />
+              <div className="grid2">
+                <div className="panel stack bg-surface">
+                  <p className="label">Migration planning</p>
+                  <h3>
+                    <a className="text-ink" href={routes.aem.path}>
+                      {routes.aem.label}
+                    </a>
+                  </h3>
+                  <p>{data.pages.find((p) => p.routeKey === "aem")?.summary}</p>
+                  <a
+                    className="inline-block label"
+                    href={routes.migration.path}
+                  >
+                    Explore Sanity migration ↗
+                  </a>
+                </div>
+                <FAQ
+                  items={data.pages
+                    .filter(
+                      (p) => p.routeKey === "aem" || p.routeKey === "next",
+                    )
+                    .flatMap((p) => p.faq)}
+                />
+              </div>
             </section>
           )}
           {page.method.length > 0 && (
@@ -283,6 +303,9 @@ export async function Site({
               />
             </section>
           )}
+          {id === "insights" && (
+            <Listing items={data.articles} query={await searchParams} />
+          )}
           {(r.template === "service" ||
             (r.template === "stage" && sub.length > 0) ||
             id === "insights") && (
@@ -307,28 +330,15 @@ export async function Site({
               />
             </section>
           )}
-          {id === "insights" && (
-            <Listing items={data.articles} query={await searchParams} />
-          )}
           {id === "contact" && (
             <section className="max-w-2xl">
               <Inquiry options={stages.map((k) => routes[k].label)} />
             </section>
           )}
-          {(home || page.faq.length > 0) && (
+          {page.faq.length > 0 && (
             <section className="stack">
               <h2>Frequently asked questions</h2>
-              <FAQ
-                items={
-                  home
-                    ? data.pages
-                        .filter(
-                          (p) => p.routeKey === "aem" || p.routeKey === "next",
-                        )
-                        .flatMap((p) => p.faq)
-                    : page.faq
-                }
-              />
+              <FAQ items={page.faq} />
             </section>
           )}
           {(home || ["stage", "service"].includes(r.template)) &&
