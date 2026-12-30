@@ -32,4 +32,4 @@ To read published data, set SANITY_PROJECT_ID for each frontend and set CONTENT_
 
 ## Review previews
 
-Git pushes to non-main branches enable Vercel preview builds for apps/framework, apps/volt and apps/studio. The two web projects accept CONTENT_MODE=review to read published content and use fixtures until site settings are published. Studio uses a standalone static build with client-side routing. Use the exact trusted Studio preview origin for credentialed CORS.
+Git pushes to main trigger production builds. Other branches trigger Vercel preview builds for apps/framework, apps/volt and apps/studio. The two web projects accept CONTENT_MODE=review to read published content and use fixtures until site settings are published. Studio uses a standalone static build with client-side routing. Use the exact trusted Studio preview origin for credentialed CORS.

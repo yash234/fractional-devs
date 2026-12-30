@@ -1,13 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
-    "deploymentEnabled": {
-      "main": false,
-      "review": true
-    }
+    "deploymentEnabled": true
   },
   "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
-  "buildCommand": "test \"$VERCEL_ENV\" = preview && pnpm exec sanity build",
+  "buildCommand": "pnpm exec sanity build",
   "framework": null,
   "outputDirectory": "dist",
   "rewrites": [
