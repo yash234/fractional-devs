@@ -17,7 +17,7 @@
       }
     },
     "test": {
-      "command": "tsx --test *.test.ts",
+      "command": "node --import tsx --test *.test.ts",
       "options": {
         "cwd": "{projectRoot}"
       }
