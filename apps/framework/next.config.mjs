@@ -1,0 +1,1 @@
+export default {devIndicators:false,transpilePackages:["@fd/site","@fd/ui","@fd/content","@fd/marketing","@fd/editorial","@fd/fixtures"],async headers(){return [{source:"/:path*",headers:[{key:"X-Robots-Tag",value:"noindex, nofollow"}]}]}}
