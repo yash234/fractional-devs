@@ -1,11 +1,12 @@
 import { children, routes, type Brand, type Page, type Key } from "@fd/content";
 import { Button, Grid, Panel } from "@fd/ui";
-export function Hero({ brand, page }: { brand: Brand; page: Page }) {
+export function Hero({ brand, page, sample }: { brand: Brand; page: Page; sample?:boolean }) {
+ const Heading=sample?"div":"h1"
   const volt = brand === "volt";
   return (
     <section className="hero panel">
       <div className="stack">
-        <h1>
+        <Heading className="display">
           {volt ? (
             <>
               Modernize.
@@ -19,7 +20,7 @@ export function Hero({ brand, page }: { brand: Brand; page: Page }) {
               built to change.
             </>
           )}
-        </h1>
+        </Heading>
         <p className="lead max-w-[36rem]">{page.summary}</p>
         <Button href={routes.contact.path}>{page.cta}</Button>
       </div>
