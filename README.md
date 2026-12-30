@@ -29,3 +29,7 @@ pnpm smoke
 Set SANITY_STUDIO_PROJECT_ID in the shell to a dedicated Sanity project with a public dataset named review. Run `pnpm --dir apps/studio run cms:setup --check` to check configuration and validate the schema. Run `pnpm cms:setup` to deploy the schema and `pnpm nx dev studio` to start Studio locally.
 
 To read published data, set SANITY_PROJECT_ID for each frontend and set CONTENT_MODE to published. The dataset must contain the required settings and pages. The default fixture mode needs no credentials.
+
+## Review previews
+
+Git pushes to non-main branches enable Vercel preview builds for apps/framework, apps/volt and apps/studio. The two web projects accept CONTENT_MODE=review to read published content and use fixtures until site settings are published. Studio uses a standalone static build with client-side routing. Use the exact trusted Studio preview origin for credentialed CORS.
