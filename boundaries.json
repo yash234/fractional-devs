@@ -1,0 +1,84 @@
+[
+  {
+    "sourceTag": "tokens",
+    "onlyDependOnLibsWithTags": [
+      "none"
+    ]
+  },
+  {
+    "sourceTag": "ui",
+    "onlyDependOnLibsWithTags": [
+      "none"
+    ]
+  },
+  {
+    "sourceTag": "content",
+    "onlyDependOnLibsWithTags": [
+      "none"
+    ]
+  },
+  {
+    "sourceTag": "fixtures",
+    "onlyDependOnLibsWithTags": [
+      "content",
+      "none"
+    ]
+  },
+  {
+    "sourceTag": "editorial",
+    "onlyDependOnLibsWithTags": [
+      "content",
+      "ui",
+      "none"
+    ]
+  },
+  {
+    "sourceTag": "marketing",
+    "onlyDependOnLibsWithTags": [
+      "content",
+      "ui",
+      "none"
+    ]
+  },
+  {
+    "sourceTag": "site",
+    "onlyDependOnLibsWithTags": [
+      "content",
+      "fixtures",
+      "editorial",
+      "marketing",
+      "ui",
+      "none"
+    ]
+  },
+  {
+    "sourceTag": "sanity-schema",
+    "onlyDependOnLibsWithTags": [
+      "content",
+      "none"
+    ]
+  },
+  {
+    "sourceTag": "studio",
+    "onlyDependOnLibsWithTags": [
+      "sanity-schema",
+      "none"
+    ]
+  },
+  {
+    "sourceTag": "framework",
+    "onlyDependOnLibsWithTags": [
+      "tokens",
+      "site",
+      "none"
+    ]
+  },
+  {
+    "sourceTag": "volt",
+    "onlyDependOnLibsWithTags": [
+      "tokens",
+      "site",
+      "none"
+    ]
+  }
+]

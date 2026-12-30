@@ -1,0 +1,15 @@
+{
+  "name": "@fd/editorial",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.tsx",
+    "./*": "./*"
+  },
+  "dependencies": {
+    "@fd/content": "workspace:*",
+    "@fd/ui": "workspace:*",
+    "react": "19.3.1",
+    "@portabletext/react": "8.0.3"
+  }
+}

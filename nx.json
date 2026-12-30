@@ -1,0 +1,1 @@
+{"defaultBase":"main","targetDefaults":{"lint":{"cache":true,"inputs":["default","{workspaceRoot}/eslint.config.mjs"]},"typecheck":{"cache":true,"inputs":["default","^default","{workspaceRoot}/tsconfig.base.json"]},"test":{"cache":true,"inputs":["default","^default"]}}}

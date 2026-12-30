@@ -1,0 +1,38 @@
+{
+  "name": "volt",
+  "tags": [
+    "volt"
+  ],
+  "targets": {
+    "typecheck": {
+      "command": "tsc -p tsconfig.json",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "lint": {
+      "command": "eslint .",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "dev": {
+      "command": "next dev -H 127.0.0.1 -p 3001",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "build": {
+      "command": "next build",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "start": {
+      "command": "next start -H 127.0.0.1 -p 3001",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    }
+  }
+}

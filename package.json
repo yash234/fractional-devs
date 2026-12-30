@@ -1,0 +1,24 @@
+{
+  "name": "fractional-devs",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@nx/eslint-plugin": "24.2.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "nx": "24.2.1",
+    "prettier": "3.10.3",
+    "tsx": "4.23.18",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.79.0"
+  },
+  "scripts": {
+    "check": "nx run-many -t lint,typecheck,test",
+    "smoke": "playwright test",
+    "build": "nx run-many -t build -p framework volt"
+  }
+}

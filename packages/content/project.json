@@ -1,0 +1,26 @@
+{
+  "name": "content",
+  "tags": [
+    "content"
+  ],
+  "targets": {
+    "typecheck": {
+      "command": "tsc -p tsconfig.json",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "lint": {
+      "command": "eslint .",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "test": {
+      "command": "tsx --test *.test.ts",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    }
+  }
+}

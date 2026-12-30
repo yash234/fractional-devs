@@ -1,0 +1,19 @@
+{
+  "name": "@fd/site",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.tsx",
+    "./*": "./*"
+  },
+  "dependencies": {
+    "@fd/content": "workspace:*",
+    "@fd/fixtures": "workspace:*",
+    "@fd/editorial": "workspace:*",
+    "@fd/marketing": "workspace:*",
+    "@fd/ui": "workspace:*",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

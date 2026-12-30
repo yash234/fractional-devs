@@ -1,0 +1,16 @@
+{
+  "name": "@fd/tokens",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./base.css",
+    "./*": "./*"
+  },
+  "dependencies": {
+    "@fontsource-variable/ibm-plex-sans": "6.0.1",
+    "@fontsource-variable/sora": "6.0.1",
+    "@fontsource-variable/space-grotesk": "6.0.1",
+    "@fontsource/ibm-plex-mono": "6.0.1",
+    "@fontsource/jetbrains-mono": "6.0.1"
+  }
+}

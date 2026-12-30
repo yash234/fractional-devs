@@ -1,0 +1,12 @@
+{
+  "name": "studio",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fd/sanity-schema": "workspace:*",
+    "sanity": "7.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "styled-components": "6.7.0"
+  }
+}

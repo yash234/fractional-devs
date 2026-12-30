@@ -1,0 +1,16 @@
+{
+  "name": "@fd/sanity-schema",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./*": "./*"
+  },
+  "dependencies": {
+    "sanity": "7.1.0",
+    "@fd/content": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "styled-components": "6.7.0"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "studio",
+  "tags": [
+    "studio"
+  ],
+  "targets": {
+    "typecheck": {
+      "command": "tsc -p tsconfig.json",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "lint": {
+      "command": "eslint .",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "dev": {
+      "command": "sanity dev --port 3333",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "build": {
+      "command": "sanity build",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    }
+  }
+}
