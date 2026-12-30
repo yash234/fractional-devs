@@ -1,5 +1,5 @@
-import {defineQuery} from 'groq'
-export const siteQuery=defineQuery(`{
+import { defineQuery } from "groq";
+export const siteQuery = defineQuery(`{
 "settings":*[_type=="siteSettings"][0]{name,cta,"nav":nav[]->routeKey,"footer":footer[]->routeKey},
 "pages":*[_type in ["page","service"]]{
 title,summary,routeKey,cta,"method":coalesce(method,[]),"faq":coalesce(faq,[]),"comparison":coalesce(comparison,[]),
@@ -13,4 +13,4 @@ title,summary,"slug":slug.current,coverTitle,"topics":topics[]->title,"author":a
 "seo":coalesce(seo{...,"image":social.asset->url},{}),
 body[]{..., _type=="figure"=>{"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="block"=>{markDefs[]{...,"routeKey":internal->routeKey,"slug":internal->slug.current}}}
 }
-}`)
+}`);
