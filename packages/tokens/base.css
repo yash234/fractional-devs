@@ -1,0 +1,499 @@
+@import "@fontsource-variable/ibm-plex-sans/wght-italic.css";
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-surface: var(--surface);
+  --color-primary: var(--primary);
+  --color-muted: var(--muted);
+  --color-link: var(--link);
+  --font-mono: var(--mono);
+  --radius-brand: var(--corner);
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 17px/27px var(--face);
+  overflow-wrap: anywhere;
+}
+.shell {
+  width: min(1328px, 92%);
+  margin: auto;
+  padding: 24px 0 32px;
+}
+main > section,
+footer {
+  margin-top: 48px;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.display {
+  font-weight: 650;
+  letter-spacing: -0.038em;
+  text-wrap: balance;
+}
+h1,
+.display {
+  font-size: clamp(36px, 4.5vw, 56px);
+  line-height: 1.09;
+}
+h2 {
+  font-size: clamp(29px, 3.4vw, 36px);
+  line-height: 1.17;
+}
+h3 {
+  font-size: clamp(22px, 2.5vw, 26px);
+  line-height: 1.23;
+}
+h4,
+.lead {
+  font-size: 20px;
+  line-height: 30px;
+}
+h5 {
+  font-size: 18px;
+}
+h6,
+small {
+  font-size: 14px;
+  line-height: 22px;
+}
+em {
+  font-family: "IBM Plex Sans Variable", sans-serif;
+}
+a {
+  color: var(--link);
+  text-underline-offset: 4px;
+}
+a:hover,
+a[aria-current] {
+  text-decoration: underline;
+}
+button,
+summary {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 4px;
+}
+.feature :focus-visible,
+.signal :focus-visible {
+  outline-color: currentColor;
+}
+.panel,
+.btn,
+input,
+textarea,
+select,
+details,
+blockquote,
+figure {
+  border: 1px solid var(--line);
+  border-radius: var(--corner);
+}
+.panel,
+details,
+blockquote,
+figure {
+  padding: 24px;
+}
+.stack > * + * {
+  margin-top: 16px;
+}
+.grid2,
+.grid3,
+.reading {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.grid3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.label,
+.btn,
+label,
+nav,
+figcaption {
+  font: 400 13px/18px var(--mono);
+}
+.btn {
+  color: var(--on);
+  background: var(--primary);
+  border-color: transparent;
+  padding: 15px 24px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  min-width: min(100%, 220px);
+  font-weight: bold;
+}
+.secondary,
+.filter {
+  color: var(--ink);
+  border-color: var(--line);
+  background: var(--paper);
+}
+.btn:hover {
+  filter: brightness(1.09);
+  text-decoration: underline;
+}
+.btn:active {
+  transform: translateY(2px);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.filter {
+  min-width: 44px;
+  padding: 12px 16px;
+}
+.filter[aria-current] {
+  background: var(--primary);
+  color: var(--on);
+}
+input,
+textarea,
+select {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  background: var(--paper);
+  font: 16px/24px var(--face);
+  margin-top: 8px;
+}
+[aria-invalid="true"] {
+  border-color: var(--link);
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 20px !important;
+  position: relative;
+}
+.logo {
+  color: inherit;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1.2;
+}
+.logo span {
+  color: var(--primary);
+}
+[data-brand="volt"] .logo {
+  font-size: 24px;
+}
+header nav {
+  display: flex;
+  justify-content: space-evenly;
+  flex: 1;
+  align-items: center;
+}
+header a:not(.btn),
+footer a:not(.btn),
+.crumb a {
+  color: inherit;
+}
+header button {
+  padding: 10px;
+}
+.mobile {
+  display: none;
+}
+.drop {
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: 100%;
+  background: var(--paper);
+  z-index: 2;
+}
+.groups {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+.groups a,
+footer a {
+  display: block;
+  padding: 6px 0;
+}
+.crumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 28px 0;
+  color: var(--muted);
+}
+.hero {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: 1.22fr 1fr;
+  gap: 40px;
+  padding: 32px;
+  min-height: 392px;
+}
+[data-brand="volt"] .hero {
+  grid-template-columns: 1.1fr 1fr;
+}
+.hero > div:first-child {
+  padding-top: 8px;
+}
+.diagram,
+.signal {
+  padding: 24px;
+  border-radius: var(--corner);
+  background: var(--surface);
+}
+.diagram > div {
+  display: flex;
+  margin-top: 34px;
+}
+.diagram section {
+  flex: 1;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  position: relative;
+}
+.diagram section:before {
+  content: "";
+  background: var(--ink);
+  position: absolute;
+  top: -5px;
+  width: 9px;
+  height: 9px;
+}
+.diagram section:nth-child(2):before {
+  background: var(--primary);
+}
+.diagram h3 {
+  margin: 12px 0;
+}
+.signal {
+  background: var(--primary);
+  color: var(--on);
+  display: grid;
+  grid-template-rows: auto repeat(3, 1fr);
+}
+.signal a {
+  color: inherit;
+  border-top: 1px solid currentColor;
+  margin-top: 14px;
+  padding-top: 12px;
+  font-weight: 650;
+  font-size: 23px;
+  letter-spacing: -0.04em;
+}
+.feature,
+.cover {
+  background: var(--feature);
+  color: var(--contrast);
+  border-color: transparent;
+  border-radius: var(--corner);
+}
+.feature a:not(.btn) {
+  color: inherit;
+  text-decoration: underline;
+}
+.feature .btn {
+  background: var(--ink);
+  color: var(--paper);
+}
+[data-brand="framework"] .feature .btn {
+  background: var(--paper);
+  color: var(--ink);
+}
+.cover {
+  padding: 20px;
+  min-height: 156px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  white-space: pre-line;
+}
+.cover:after {
+  content: "";
+  height: 4px;
+  width: 18%;
+  background: var(--bar);
+  margin-top: 20px;
+}
+summary {
+  font-weight: 600;
+  list-style: none;
+}
+summary:after {
+  content: "+";
+  float: right;
+}
+details[open] summary:after {
+  content: "−";
+}
+.reading {
+  grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr);
+}
+.prose {
+  min-width: 0;
+  max-width: 74ch;
+}
+.prose > * + * {
+  margin-top: 20px;
+}
+.prose :is(h2, h3) {
+  margin-top: 36px;
+  scroll-margin: 24px;
+}
+.prose a {
+  text-decoration: underline;
+}
+.prose ol,
+.prose ul {
+  padding-left: 26px;
+  list-style: decimal;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose li + li {
+  margin-top: 8px;
+}
+blockquote {
+  border-left: 4px solid var(--link);
+  font-size: 20px;
+}
+pre,
+code {
+  font: 14px/1.7 var(--mono);
+  background: var(--surface);
+  padding: 3px;
+}
+pre,
+.scroll {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  min-width: 400px;
+  text-align: left;
+}
+th,
+td {
+  border: 1px solid var(--line);
+  padding: 12px;
+}
+th {
+  background: var(--surface);
+}
+@media (max-width: 960px) {
+  .mobile {
+    display: block;
+  }
+  header nav,
+  header > .btn {
+    display: none;
+  }
+  header nav.open {
+    display: grid;
+    justify-content: stretch;
+    position: absolute;
+    top: 100%;
+    left: -1px;
+    right: -1px;
+    padding: 20px;
+    z-index: 3;
+    gap: 18px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+  }
+  .drop {
+    position: static;
+    margin-top: 12px;
+  }
+  .groups {
+    grid-template-columns: 1fr 1fr;
+  }
+  .hero,
+  [data-brand="volt"] .hero,
+  .reading {
+    grid-template-columns: 1fr;
+  }
+  .diagram,
+  .signal {
+    min-height: 220px;
+  }
+  .grid3 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .reading aside {
+    grid-row: 1;
+  }
+}
+@media (max-width: 680px) {
+  .shell {
+    width: calc(100% - 32px);
+    padding-top: 16px;
+  }
+  header {
+    padding: 12px !important;
+    gap: 4px;
+  }
+  .logo,
+  [data-brand="volt"] .logo {
+    font-size: 19px;
+  }
+  .grid2,
+  .grid3,
+  .groups {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .panel,
+  details,
+  figure,
+  blockquote {
+    padding: 18px;
+  }
+  .hero {
+    gap: 24px;
+    margin-top: 16px;
+  }
+  .diagram,
+  .signal {
+    padding: 16px;
+  }
+  .diagram > div {
+    display: block;
+    margin: 0;
+  }
+  .diagram section {
+    margin-top: 20px;
+    padding-top: 10px;
+  }
+  .diagram h3 {
+    margin: 4px 0;
+  }
+  .signal a {
+    font-size: 18px;
+  }
+  main > section,
+  footer {
+    margin-top: 32px;
+  }
+  .drop {
+    max-height: 44vh;
+    overflow: auto;
+  }
+  .lead {
+    font-size: 18px;
+    line-height: 27px;
+  }
+}

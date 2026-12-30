@@ -1,0 +1,18 @@
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource/ibm-plex-mono/400.css";
+:root {
+  --paper: #f4f1ea;
+  --surface: #e6e2d9;
+  --ink: #171b1c;
+  --muted: #4b5352;
+  --primary: #f35435;
+  --on: #171b1c;
+  --line: #858a84;
+  --link: #a52f18;
+  --face: "Space Grotesk Variable", Arial, sans-serif;
+  --mono: "IBM Plex Mono", monospace;
+  --corner: 2px;
+  --feature: var(--ink);
+  --contrast: var(--paper);
+  --bar: var(--primary);
+}

@@ -1,0 +1,18 @@
+@import "@fontsource-variable/sora";
+@import "@fontsource/jetbrains-mono/400.css";
+:root {
+  --paper: #101314;
+  --surface: #242a28;
+  --ink: #f5f7ee;
+  --muted: #bdc5b8;
+  --primary: #d7f64a;
+  --on: #101314;
+  --line: #67736b;
+  --link: #b9a3f8;
+  --face: "Sora Variable", Arial, sans-serif;
+  --mono: "JetBrains Mono", monospace;
+  --corner: 4px;
+  --feature: var(--primary);
+  --contrast: var(--paper);
+  --bar: var(--paper);
+}
