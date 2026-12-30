@@ -8,5 +8,8 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "styled-components": "6.7.0"
+  },
+  "scripts": {
+    "cms:setup": "node setup.mjs"
   }
 }

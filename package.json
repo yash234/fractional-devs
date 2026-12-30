@@ -20,6 +20,7 @@
   "scripts": {
     "check": "nx run-many -t lint,typecheck,test && node --import tsx --test tools/projection.test.ts",
     "smoke": "playwright test",
-    "build": "nx run-many -t build -p framework volt"
+    "build": "nx run-many -t build -p framework volt",
+    "cms:setup": "pnpm --dir apps/studio run cms:setup"
   }
 }

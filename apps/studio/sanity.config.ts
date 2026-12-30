@@ -1,12 +1,9 @@
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import { schemaTypes } from "@fd/sanity-schema";
-const projectId = process.env.SANITY_STUDIO_PROJECT_ID;
-if (!projectId)
-  throw Error("Set SANITY_STUDIO_PROJECT_ID to the dedicated review project");
+import { target } from "./target";
 export default defineConfig({
-  projectId,
-  dataset: "review",
+  ...target,
   title: "Fractional Devs",
   plugins: [
     structureTool({
