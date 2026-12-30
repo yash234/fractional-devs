@@ -1,3 +1,4 @@
+import { SectionView } from "./sections";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -294,6 +295,9 @@ export async function Site({
               <Rich body={page.body} />
             </section>
           )}
+          {page.sections?.map((item) => (
+            <SectionView key={item._key} item={item} data={data} />
+          ))}
           {page.comparison.length > 0 && (
             <section className="stack">
               <h2>Implementation decisions</h2>
