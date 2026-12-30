@@ -1,12 +1,12 @@
 import { PortableText, type PortableTextComponents } from "@portabletext/react";
 import { href, routes, type Article, type Block } from "@fd/content";
 import { Table, Code } from "@fd/ui";
-const anchor = (b: Block) => "heading-" + b._key;
+const anchor = (b: {_key?:string}) => "heading-" + b._key;
 const components: PortableTextComponents = {
   block: Object.fromEntries(
     (["h2", "h3", "h4", "h5", "h6"] as const).map((Tag) => [
       Tag,
-      ({ value, children }: { value: Block; children: React.ReactNode }) => (
+      ({ value, children }: { value: {_key?:string}; children?: React.ReactNode }) => (
         <Tag id={anchor(value)}>{children}</Tag>
       ),
     ]),

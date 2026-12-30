@@ -150,11 +150,11 @@ const block = z
   .passthrough();
 const seo = z
   .object({
-    title: str.optional(),
-    description: str.optional(),
-    canonical: z.url({ protocol: /^https$/ }).optional(),
+    title: str.nullish(),
+    description: str.nullish(),
+    canonical: z.url({ protocol: /^https$/ }).nullish(),
     noindex: z.boolean().optional(),
-    image: z.url().optional(),
+    image: z.url().nullish(),
   })
   .optional();
 const base = z.object({ title: str, summary: str, seo });
@@ -172,12 +172,12 @@ export const article = base.extend({
   coverTitle: str,
   topics: z.array(str).min(1),
   author: str,
-  date: str.optional(),
-  updated: str.optional(),
+  date: str.nullish(),
+  updated: str.nullish(),
   body: z.array(block).min(1),
   services: z.array(key),
   related: z.array(slug).default([]),
-  cover: z.object({ src: z.url(), alt: str }).optional(),
+  cover: z.object({ src: z.url(), alt: str }).nullish(),
 });
 export type Page = z.infer<typeof page>;
 export type Article = z.infer<typeof article>;

@@ -125,6 +125,9 @@ importers:
       '@sanity/client':
         specifier: 8.18.0
         version: 8.18.0
+      groq:
+        specifier: 7.1.0
+        version: 7.1.0
       server-only:
         specifier: 0.0.1
         version: 0.0.1
