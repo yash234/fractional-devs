@@ -132,6 +132,75 @@ async function uniqueRoute(
     );
   return !taken || "This route is already assigned";
 }
+const sections = field({
+  name: "sections",
+  type: "array",
+  title: "Additional sections",
+  of: [
+    {
+      type: "object",
+      name: "hero",
+      title: "Intro",
+      fields: [title, required("summary", "text")],
+    },
+    {
+      type: "object",
+      name: "serviceGrid",
+      fields: [title, refs("services", "page", "service")],
+    },
+    {
+      type: "object",
+      name: "action",
+      fields: [title, required("label"), required("destination", "link")],
+    },
+    {
+      type: "object",
+      name: "questions",
+      fields: [
+        title,
+        field({
+          name: "items",
+          type: "array",
+          of: [
+            {
+              type: "object",
+              fields: [required("question"), required("answer", "text")],
+            },
+          ],
+          validation: (r) => r.required().min(1),
+        }),
+      ],
+    },
+    {
+      type: "object",
+      name: "textFigure",
+      fields: [
+        title,
+        required("text", "text"),
+        image,
+        required("alt"),
+        required("caption"),
+      ],
+    },
+    {
+      type: "object",
+      name: "readingList",
+      fields: [title, refs("articles", "article")],
+    },
+    {
+      type: "object",
+      name: "caseTeaser",
+      title: "Case study (held for approval)",
+      fields: [
+        title,
+        required("attribution"),
+        required("problem", "text"),
+        required("approach", "text"),
+        required("evidence", "text"),
+      ],
+    },
+  ],
+});
 const pages = ["page", "service"].map((name) =>
   type({
     name,
@@ -184,7 +253,7 @@ const pages = ["page", "service"].map((name) =>
       }),
       field({ name: "body", type: "portableText" }),
       refs("related", "service", "page"),
-      refs("articles", "article"),
+      sections,
       seo,
     ],
   }),

@@ -4,6 +4,15 @@ export const siteQuery = defineQuery(`{
 "pages":*[_type in ["page","service"]]{
 title,summary,routeKey,cta,"method":coalesce(method,[]),"faq":coalesce(faq,[]),"comparison":coalesce(comparison,[]),
 "related":coalesce(related[]->routeKey,[]),
+"sections":coalesce(sections[_type!="caseTeaser"][]{
+_type,_key,title,
+_type=="hero"=>{summary},
+_type=="serviceGrid"=>{"services":coalesce(services[]->routeKey,[])},
+_type=="action"=>{label,destination{external,"routeKey":internal->routeKey,"slug":internal->slug.current}},
+_type=="questions"=>{items},
+_type=="textFigure"=>{text,alt,caption,"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},
+_type=="readingList"=>{"articles":coalesce(articles[]->slug.current,[])}
+},[]),
 "seo":coalesce(seo{...,"image":social.asset->url},{}),
 "body":coalesce(body[]{..., _type=="figure"=>{"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="block"=>{markDefs[]{...,"routeKey":internal->routeKey,"slug":internal->slug.current}}},[])
 },

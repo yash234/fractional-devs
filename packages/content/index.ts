@@ -158,7 +158,37 @@ const seo = z
   })
   .optional();
 const base = z.object({ title: str, summary: str, seo });
+const section = z.object({ _key: str, title: str });
+const sectionSchema = z.discriminatedUnion("_type", [
+  section.extend({ _type: z.literal("hero"), summary: str }),
+  section.extend({ _type: z.literal("serviceGrid"), services: z.array(key) }),
+  section.extend({
+    _type: z.literal("questions"),
+    items: z.array(z.object({ question: str, answer: str })),
+  }),
+  section.extend({
+    _type: z.literal("action"),
+    label: str,
+    destination: z.object({
+      external: str.nullish(),
+      routeKey: key.nullish(),
+      slug: slug.nullish(),
+    }),
+  }),
+  section.extend({ _type: z.literal("readingList"), articles: z.array(slug) }),
+  section.extend({
+    _type: z.literal("textFigure"),
+    text: str,
+    src: z.url().startsWith("https://cdn.sanity.io/"),
+    alt: str,
+    caption: str,
+    width: z.number(),
+    height: z.number(),
+  }),
+]);
+export type Section = z.infer<typeof sectionSchema>;
 export const page = base.extend({
+  sections: z.array(sectionSchema).optional(),
   routeKey: key,
   method: z.array(str),
   faq: z.array(z.object({ question: str, answer: str })),

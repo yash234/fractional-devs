@@ -79,3 +79,48 @@ test("empty in review, no hidden pages or undated articles at release", () => {
     !urls.some(({ url }) => url.includes("/about") || url.includes("/work")),
   );
 });
+test("curated sections resolve references while case studies remain private", async () => {
+  const decorated = dataset.map((item) =>
+    item._id !== "home"
+      ? item
+      : {
+          ...item,
+          sections: [
+            { _key: "hold", _type: "caseTeaser", title: "Unapproved" },
+            {
+              _key: "services",
+              _type: "serviceGrid",
+              title: "Build",
+              services: [ref("next")],
+            },
+            {
+              _key: "reading",
+              _type: "readingList",
+              title: "Read",
+              articles: [ref(articles[0].slug)],
+            },
+            {
+              _key: "action",
+              _type: "action",
+              title: "Next step",
+              label: "Start",
+              destination: { internal: ref("contact") },
+            },
+          ],
+        },
+  );
+  const result = await evaluate(parse(siteQuery), { dataset: decorated });
+  const home = data
+    .parse(await result.get())
+    .pages.find((p) => p.routeKey === "home");
+  assert.deepEqual(
+    home?.sections?.map((s) => s._type),
+    ["serviceGrid", "readingList", "action"],
+  );
+  assert.deepEqual(home?.sections?.[0], {
+    _key: "services",
+    _type: "serviceGrid",
+    title: "Build",
+    services: ["next"],
+  });
+});

@@ -270,10 +270,64 @@ export type Service = {
   }>;
   body?: PortableText;
   related?: ArrayOf<ServiceReference | PageReference>;
-  articles?: Array<
-    {
-      _key: string;
-    } & ArticleReference
+  sections?: Array<
+    | {
+        title?: string;
+        summary?: string;
+        _type: "hero";
+        _key: string;
+      }
+    | {
+        title?: string;
+        services?: ArrayOf<PageReference | ServiceReference>;
+        _type: "serviceGrid";
+        _key: string;
+      }
+    | {
+        title?: string;
+        label?: string;
+        destination?: Link;
+        _type: "action";
+        _key: string;
+      }
+    | {
+        title?: string;
+        items?: Array<{
+          question?: string;
+          answer?: string;
+          _key: string;
+        }>;
+        _type: "questions";
+        _key: string;
+      }
+    | {
+        title?: string;
+        text?: string;
+        image?: FigureImage;
+        alt?: string;
+        caption?: string;
+        _type: "textFigure";
+        _key: string;
+      }
+    | {
+        title?: string;
+        articles?: Array<
+          {
+            _key: string;
+          } & ArticleReference
+        >;
+        _type: "readingList";
+        _key: string;
+      }
+    | {
+        title?: string;
+        attribution?: string;
+        problem?: string;
+        approach?: string;
+        evidence?: string;
+        _type: "caseTeaser";
+        _key: string;
+      }
   >;
   seo?: Seo;
 };
@@ -310,10 +364,64 @@ export type Page = {
   }>;
   body?: PortableText;
   related?: ArrayOf<ServiceReference | PageReference>;
-  articles?: Array<
-    {
-      _key: string;
-    } & ArticleReference
+  sections?: Array<
+    | {
+        title?: string;
+        summary?: string;
+        _type: "hero";
+        _key: string;
+      }
+    | {
+        title?: string;
+        services?: ArrayOf<PageReference | ServiceReference>;
+        _type: "serviceGrid";
+        _key: string;
+      }
+    | {
+        title?: string;
+        label?: string;
+        destination?: Link;
+        _type: "action";
+        _key: string;
+      }
+    | {
+        title?: string;
+        items?: Array<{
+          question?: string;
+          answer?: string;
+          _key: string;
+        }>;
+        _type: "questions";
+        _key: string;
+      }
+    | {
+        title?: string;
+        text?: string;
+        image?: FigureImage;
+        alt?: string;
+        caption?: string;
+        _type: "textFigure";
+        _key: string;
+      }
+    | {
+        title?: string;
+        articles?: Array<
+          {
+            _key: string;
+          } & ArticleReference
+        >;
+        _type: "readingList";
+        _key: string;
+      }
+    | {
+        title?: string;
+        attribution?: string;
+        problem?: string;
+        approach?: string;
+        evidence?: string;
+        _type: "caseTeaser";
+        _key: string;
+      }
   >;
   seo?: Seo;
 };
@@ -486,7 +594,7 @@ export type AllSanitySchemaTypes =
 
 // Source: ../../packages/content/query.ts
 // Variable: siteQuery
-// Query: {"settings":*[_type=="siteSettings"][0]{name,cta,"nav":nav[]->routeKey,"footer":footer[]->routeKey},"pages":*[_type in ["page","service"]]{title,summary,routeKey,cta,"method":coalesce(method,[]),"faq":coalesce(faq,[]),"comparison":coalesce(comparison,[]),"related":coalesce(related[]->routeKey,[]),"seo":coalesce(seo{...,"image":social.asset->url},{}),"body":coalesce(body[]{..., _type=="figure"=>{"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="block"=>{markDefs[]{...,"routeKey":internal->routeKey,"slug":internal->slug.current}}},[])},"articles":*[_type=="article"]|order(date desc){title,summary,"slug":slug.current,coverTitle,"topics":topics[]->title,"author":author->title,date,updated,"cover":cover{"src":asset->url,alt},"services":services[]->routeKey,"related":coalesce(related[]->slug.current,[]),"seo":coalesce(seo{...,"image":social.asset->url},{}),body[]{..., _type=="figure"=>{"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="block"=>{markDefs[]{...,"routeKey":internal->routeKey,"slug":internal->slug.current}}}}}
+// Query: {"settings":*[_type=="siteSettings"][0]{name,cta,"nav":nav[]->routeKey,"footer":footer[]->routeKey},"pages":*[_type in ["page","service"]]{title,summary,routeKey,cta,"method":coalesce(method,[]),"faq":coalesce(faq,[]),"comparison":coalesce(comparison,[]),"related":coalesce(related[]->routeKey,[]),"sections":coalesce(sections[_type!="caseTeaser"][]{_type,_key,title,_type=="hero"=>{summary},_type=="serviceGrid"=>{"services":coalesce(services[]->routeKey,[])},_type=="action"=>{label,destination{external,"routeKey":internal->routeKey,"slug":internal->slug.current}},_type=="questions"=>{items},_type=="textFigure"=>{text,alt,caption,"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="readingList"=>{"articles":coalesce(articles[]->slug.current,[])}},[]),"seo":coalesce(seo{...,"image":social.asset->url},{}),"body":coalesce(body[]{..., _type=="figure"=>{"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="block"=>{markDefs[]{...,"routeKey":internal->routeKey,"slug":internal->slug.current}}},[])},"articles":*[_type=="article"]|order(date desc){title,summary,"slug":slug.current,coverTitle,"topics":topics[]->title,"author":author->title,date,updated,"cover":cover{"src":asset->url,alt},"services":services[]->routeKey,"related":coalesce(related[]->slug.current,[]),"seo":coalesce(seo{...,"image":social.asset->url},{}),body[]{..., _type=="figure"=>{"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="block"=>{markDefs[]{...,"routeKey":internal->routeKey,"slug":internal->slug.current}}}}}
 export type SiteQueryResult = {
   settings: {
     name: string | null;
@@ -564,6 +672,91 @@ export type SiteQueryResult = {
               | "migration"
               | "next"
               | "sanity"
+            >;
+        sections:
+          | Array<never>
+          | Array<
+              | {
+                  _type: "action";
+                  _key: string;
+                  title: string | null;
+                  label: string | null;
+                  destination: {
+                    external: string | null;
+                    routeKey:
+                      | null
+                      | "about"
+                      | "advisory"
+                      | "aem"
+                      | "build"
+                      | "capabilities"
+                      | "contact"
+                      | "home"
+                      | "insights"
+                      | "migration"
+                      | "modernize"
+                      | "next"
+                      | "operate"
+                      | "sanity";
+                    slug: string | null;
+                  } | null;
+                }
+              | {
+                  _type: "hero";
+                  _key: string;
+                  title: string | null;
+                  summary: string | null;
+                }
+              | {
+                  _type: "questions";
+                  _key: string;
+                  title: string | null;
+                  items: Array<{
+                    question?: string;
+                    answer?: string;
+                    _key: string;
+                  }> | null;
+                }
+              | {
+                  _type: "readingList";
+                  _key: string;
+                  title: string | null;
+                  articles: Array<never> | Array<string | null>;
+                }
+              | {
+                  _type: "serviceGrid";
+                  _key: string;
+                  title: string | null;
+                  services:
+                    | Array<never>
+                    | Array<
+                        | "about"
+                        | "advisory"
+                        | "build"
+                        | "capabilities"
+                        | "contact"
+                        | "home"
+                        | "insights"
+                        | "modernize"
+                        | "operate"
+                        | null
+                        | "aem"
+                        | "migration"
+                        | "next"
+                        | "sanity"
+                      >;
+                }
+              | {
+                  _type: "textFigure";
+                  _key: string;
+                  title: string | null;
+                  text: string | null;
+                  alt: string | null;
+                  caption: string | null;
+                  src: string | null;
+                  width: number | null;
+                  height: number | null;
+                }
             >;
         seo:
           | {
@@ -696,6 +889,91 @@ export type SiteQueryResult = {
               | "migration"
               | "next"
               | "sanity"
+            >;
+        sections:
+          | Array<never>
+          | Array<
+              | {
+                  _type: "action";
+                  _key: string;
+                  title: string | null;
+                  label: string | null;
+                  destination: {
+                    external: string | null;
+                    routeKey:
+                      | null
+                      | "about"
+                      | "advisory"
+                      | "aem"
+                      | "build"
+                      | "capabilities"
+                      | "contact"
+                      | "home"
+                      | "insights"
+                      | "migration"
+                      | "modernize"
+                      | "next"
+                      | "operate"
+                      | "sanity";
+                    slug: string | null;
+                  } | null;
+                }
+              | {
+                  _type: "hero";
+                  _key: string;
+                  title: string | null;
+                  summary: string | null;
+                }
+              | {
+                  _type: "questions";
+                  _key: string;
+                  title: string | null;
+                  items: Array<{
+                    question?: string;
+                    answer?: string;
+                    _key: string;
+                  }> | null;
+                }
+              | {
+                  _type: "readingList";
+                  _key: string;
+                  title: string | null;
+                  articles: Array<never> | Array<string | null>;
+                }
+              | {
+                  _type: "serviceGrid";
+                  _key: string;
+                  title: string | null;
+                  services:
+                    | Array<never>
+                    | Array<
+                        | "about"
+                        | "advisory"
+                        | "build"
+                        | "capabilities"
+                        | "contact"
+                        | "home"
+                        | "insights"
+                        | "modernize"
+                        | "operate"
+                        | null
+                        | "aem"
+                        | "migration"
+                        | "next"
+                        | "sanity"
+                      >;
+                }
+              | {
+                  _type: "textFigure";
+                  _key: string;
+                  title: string | null;
+                  text: string | null;
+                  alt: string | null;
+                  caption: string | null;
+                  src: string | null;
+                  width: number | null;
+                  height: number | null;
+                }
             >;
         seo:
           | {
@@ -918,7 +1196,7 @@ export type SiteQueryResult = {
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '{\n"settings":*[_type=="siteSettings"][0]{name,cta,"nav":nav[]->routeKey,"footer":footer[]->routeKey},\n"pages":*[_type in ["page","service"]]{\ntitle,summary,routeKey,cta,"method":coalesce(method,[]),"faq":coalesce(faq,[]),"comparison":coalesce(comparison,[]),\n"related":coalesce(related[]->routeKey,[]),\n"seo":coalesce(seo{...,"image":social.asset->url},{}),\n"body":coalesce(body[]{..., _type=="figure"=>{"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="block"=>{markDefs[]{...,"routeKey":internal->routeKey,"slug":internal->slug.current}}},[])\n},\n"articles":*[_type=="article"]|order(date desc){\ntitle,summary,"slug":slug.current,coverTitle,"topics":topics[]->title,"author":author->title,date,updated,\n"cover":cover{"src":asset->url,alt},"services":services[]->routeKey,"related":coalesce(related[]->slug.current,[]),\n"seo":coalesce(seo{...,"image":social.asset->url},{}),\nbody[]{..., _type=="figure"=>{"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="block"=>{markDefs[]{...,"routeKey":internal->routeKey,"slug":internal->slug.current}}}\n}\n}': SiteQueryResult;
+    '{\n"settings":*[_type=="siteSettings"][0]{name,cta,"nav":nav[]->routeKey,"footer":footer[]->routeKey},\n"pages":*[_type in ["page","service"]]{\ntitle,summary,routeKey,cta,"method":coalesce(method,[]),"faq":coalesce(faq,[]),"comparison":coalesce(comparison,[]),\n"related":coalesce(related[]->routeKey,[]),\n"sections":coalesce(sections[_type!="caseTeaser"][]{\n_type,_key,title,\n_type=="hero"=>{summary},\n_type=="serviceGrid"=>{"services":coalesce(services[]->routeKey,[])},\n_type=="action"=>{label,destination{external,"routeKey":internal->routeKey,"slug":internal->slug.current}},\n_type=="questions"=>{items},\n_type=="textFigure"=>{text,alt,caption,"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},\n_type=="readingList"=>{"articles":coalesce(articles[]->slug.current,[])}\n},[]),\n"seo":coalesce(seo{...,"image":social.asset->url},{}),\n"body":coalesce(body[]{..., _type=="figure"=>{"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="block"=>{markDefs[]{...,"routeKey":internal->routeKey,"slug":internal->slug.current}}},[])\n},\n"articles":*[_type=="article"]|order(date desc){\ntitle,summary,"slug":slug.current,coverTitle,"topics":topics[]->title,"author":author->title,date,updated,\n"cover":cover{"src":asset->url,alt},"services":services[]->routeKey,"related":coalesce(related[]->slug.current,[]),\n"seo":coalesce(seo{...,"image":social.asset->url},{}),\nbody[]{..., _type=="figure"=>{"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="block"=>{markDefs[]{...,"routeKey":internal->routeKey,"slug":internal->slug.current}}}\n}\n}': SiteQueryResult;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too
