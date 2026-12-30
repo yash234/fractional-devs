@@ -1,0 +1,41 @@
+name: Review checks
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 8 * * 1'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    env:
+      CONTENT_MODE: fixture
+      SANITY_STUDIO_PROJECT_ID: localcheck
+      NEXT_TELEMETRY_DISABLED: 1
+      NX_DAEMON: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Validate affected projects or full workspace
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            pnpm nx affected -t lint,typecheck,test --base="$(git merge-base "$BASE" HEAD)" --head=HEAD
+          else
+            pnpm nx run-many -t lint,typecheck,test
+          fi
+      - run: node --import tsx --test tools/projection.test.ts
+      - run: pnpm --dir apps/studio exec sanity schemas validate
+      - run: pnpm nx run-many -t build -p framework volt studio
+      - run: pnpm exec playwright install --with-deps chromium --only-shell
+      - run: pnpm smoke
