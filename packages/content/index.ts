@@ -258,3 +258,4 @@ export function sitemapEntries(release?: {
     url: new URL(path, origin).href,
   }));
 }
+export * from "./policy";
