@@ -1,9 +1,11 @@
 import { SectionView } from "./sections";
-import { cache } from "react";
-import { notFound } from "next/navigation";
+import { site, policy, pageMeta } from "./search";
+export { robotsFor, sitemapFor } from "./search";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import {
   routes,
+  pageSize,
   resolve,
   trail,
   children,
@@ -11,7 +13,7 @@ import {
   type Brand,
   type Data,
 } from "@fd/content";
-import { load } from "@fd/content/server";
+
 import { fixtures } from "@fd/fixtures";
 import { Hero, Services, FAQ, CTA, Work } from "@fd/marketing";
 import { Cards, Listing, Reading, Rich, type Filters } from "@fd/editorial";
@@ -21,7 +23,7 @@ export type Props = {
   params: Promise<{ path?: string[] }>;
   searchParams: Promise<Filters>;
 };
-const site = cache(() => load(fixtures));
+
 const stages = children("capabilities");
 function Groups() {
   return (
@@ -88,23 +90,55 @@ function Shell({
     </div>
   );
 }
-async function lookup(params: Props["params"]) {
+async function lookup({
+  params,
+  searchParams,
+  brand,
+}: Props & { brand: Brand }) {
   const path = "/" + ((await params).path ?? []).join("/");
   const data = await site();
   const r = resolve(path);
   const page = data.pages.find((p) => p.routeKey === r?.key);
   const article = data.articles.find((a) => a.slug === r?.article);
-  return {
-    data,
-    path,
-    page,
-    article,
-    missing: !page || (!!r?.article && !article),
-  };
+  const query = await searchParams;
+  let number = 1,
+    filtered = false,
+    invalid = false;
+  if (path === "/insights") {
+    const topic = query.topic;
+    filtered = topic !== undefined;
+    const count = data.articles.filter(
+      (a) =>
+        !filtered || (typeof topic === "string" && a.topics.includes(topic)),
+    ).length;
+    if (filtered && !count) invalid = true;
+    if (query.page !== undefined) {
+      if (query.page === "1" && !invalid) {
+        const args = new URLSearchParams();
+        for (const [key, value] of Object.entries(query))
+          if (key !== "page" && value)
+            for (const item of [value].flat()) args.append(key, item);
+        permanentRedirect(path + (args.size ? "?" + args : ""));
+      }
+      number = Number(query.page);
+      invalid ||=
+        typeof query.page !== "string" ||
+        !/^[1-9]\d*$/.test(query.page) ||
+        number > Math.ceil(count / pageSize);
+    }
+  }
+  const missing = !page || !!(r?.article && !article) || invalid;
+  const gate = await policy(brand);
+  const canonical =
+    gate && !missing && !filtered && !(article ?? page)?.seo?.noindex
+      ? gate.origin + path + (number > 1 ? "?page=" + number : "")
+      : undefined;
+  return { data, path, page, article, missing, number, canonical, gate };
 }
-export async function metadata({ params }: Props): Promise<Metadata> {
-  const { article, page, path, missing } = await lookup(params);
-  if (missing)
+export async function metadata(props: Props, brand: Brand): Promise<Metadata> {
+  const { article, page, data, missing, number, canonical, path } =
+    await lookup({ ...props, brand });
+  if (missing || !page)
     return {
       title:
         path === "/showcase"
@@ -112,16 +146,9 @@ export async function metadata({ params }: Props): Promise<Metadata> {
           : path === "/work"
             ? "Work review"
             : "Page unavailable",
+      robots: { index: false, follow: false },
     };
-  const doc = (article ?? page)!;
-  const origin = process.env.SITE_ORIGIN;
-  const canonical = origin ? new URL(path, origin).href : undefined;
-  return {
-    title: (doc.seo?.title ?? doc.title) + " | Fractional Devs",
-    description: doc.seo?.description ?? doc.summary,
-    alternates: canonical ? { canonical } : undefined,
-    openGraph: doc.seo?.image ? { images: [doc.seo.image] } : undefined,
-  };
+  return pageMeta(article ?? page, data.settings, number, canonical);
 }
 function Json({ value }: { value: unknown }) {
   return (
@@ -138,8 +165,15 @@ export async function Site({
   params,
   searchParams,
 }: Props & { brand: Brand }) {
-  const { article, page, data, path, missing } = await lookup(params);
-  if (path === "/showcase" || path === "/work")
+  const { article, page, data, path, missing, canonical, gate } = await lookup({
+    params,
+    brand,
+    searchParams,
+  });
+  if (
+    process.env.CONTENT_MODE !== "published" &&
+    (path === "/showcase" || path === "/work")
+  )
     return (
       <Shell current={path} brand={brand} data={fixtures}>
         <section className="stack">
@@ -167,7 +201,7 @@ export async function Site({
     (a) => a.services.includes(id) || a.services.some((k) => sub.includes(k)),
   );
   const cards = related.length ? related : data.articles;
-  const origin = process.env.SITE_ORIGIN;
+  const origin = canonical && gate?.origin;
   return (
     <Shell brand={brand} current={r.path} data={data}>
       {!home && (
@@ -199,7 +233,7 @@ export async function Site({
           }}
         />
       )}
-      {home && (
+      {origin && home && (
         <Json
           value={{
             "@context": "https://schema.org",
@@ -211,21 +245,23 @@ export async function Site({
       )}
       {article ? (
         <>
-          <Json
-            value={{
-              "@context": "https://schema.org",
-              "@type": "Article",
-              headline: article.title,
-              author: {
-                "@type":
-                  article.author === data.settings.name
-                    ? "Organization"
-                    : "Person",
-                name: article.author,
-              },
-              datePublished: article.date ?? undefined,
-            }}
-          />
+          {origin && (
+            <Json
+              value={{
+                "@context": "https://schema.org",
+                "@type": "Article",
+                headline: article.title,
+                author: {
+                  "@type":
+                    article.author === data.settings.name
+                      ? "Organization"
+                      : "Person",
+                  name: article.author,
+                },
+                datePublished: article.date ?? undefined,
+              }}
+            />
+          )}
           <Reading a={article} items={data.articles} />
         </>
       ) : (
@@ -370,4 +406,3 @@ export function Missing() {
     </main>
   );
 }
-export { sitemapEntries } from "@fd/content";
