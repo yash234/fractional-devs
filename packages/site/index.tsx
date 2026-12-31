@@ -1,3 +1,4 @@
+import { Consent } from "./Consent";
 import { SectionView } from "./sections";
 import { site, policy, pageMeta } from "./search";
 export { robotsFor, sitemapFor } from "./search";
@@ -166,7 +167,7 @@ export async function Site({
   params,
   searchParams,
 }: Props & { brand: Brand }) {
-  const { article, page, data, path, missing, canonical } = await lookup({
+  const { article, page, data, path, missing, canonical, gate } = await lookup({
     params,
     brand,
     searchParams,
@@ -357,6 +358,7 @@ export async function Site({
         </>
       )}
       {id !== "contact" && <CTA label={page.cta} />}
+      {canonical && gate?.gtm && <Consent url={canonical} id={gate.gtm} />}
     </Shell>
   );
 }
