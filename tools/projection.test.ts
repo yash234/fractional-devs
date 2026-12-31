@@ -129,3 +129,80 @@ test("curated sections resolve references while case studies remain private", as
     services: ["next"],
   });
 });
+
+import { tracker } from "../packages/site/events";
+import { graph, publication } from "../packages/content";
+test("simulated release follows approval, editorial exclusion and slug changes", () => {
+  const origin = "https://example.com";
+  const published = {
+    settings,
+    pages: pages.map((p) => ({
+      ...p,
+      approved: true,
+      seo: { noindex: p.routeKey === "about" },
+    })),
+    articles: articles.map((a) => ({
+      ...a,
+      body: a.body.map((b) =>
+        b._type === "figure"
+          ? { ...b, src: "https://cdn.sanity.io/images/example.png" }
+          : b,
+      ),
+      approved: true,
+      date: "2026-01-01T00:00:00Z",
+    })),
+  };
+  const urls = () => sitemapEntries({ origin, published }).map((v) => v.url);
+  assert.equal(urls().length, 16);
+  assert.ok(urls().includes(origin + "/insights?page=2"));
+  assert.ok(!urls().includes(origin + "/about"));
+  const old = published.articles[0].slug;
+  published.articles[0].slug = "new-slug";
+  assert.ok(!urls().includes(origin + "/insights/" + old));
+  const url = origin + "/insights/new-slug";
+  assert.ok(urls().includes(url));
+  const result = graph(
+    url,
+    settings,
+    [
+      routes.home,
+      routes.insights,
+      { path: "/insights/new-slug", label: "Guide" },
+    ],
+    published.articles[0],
+  );
+  assert.equal(result["@graph"][1].mainEntityOfPage, url);
+  published.articles[0].approved = false;
+  assert.ok(
+    !urls().includes(url) && !urls().includes(origin + "/insights?page=2"),
+  );
+  published.pages[1].summary = published.pages[0].summary;
+  assert.throws(() => publication(published));
+});
+test("consent, navigation and server receipt deduplication", () => {
+  const events: Record<string, string>[] = [];
+  const client = tracker((p) => events.push(p));
+  const url = "https://example.com/contact";
+  client.visit(url);
+  client.consent(true);
+  client.visit(url + "?email=private");
+  client.visit(url);
+  client.visit(url);
+  const lead = {
+    event: "generate_lead" as const,
+    accepted: true,
+    receipt: "private",
+  };
+  client.event({ ...lead, accepted: false });
+  client.event(lead);
+  client.event(lead);
+  client.visit("https://example.com/");
+  client.visit(url);
+  client.consent(false);
+  client.visit("https://example.com/");
+  assert.deepEqual(
+    events.map((e) => e.event),
+    ["page_view", "generate_lead", "page_view", "page_view"],
+  );
+  assert.ok(!JSON.stringify(events).includes("private"));
+});
