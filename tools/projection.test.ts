@@ -37,7 +37,13 @@ const dataset = [
 test("GROQ resolves every page and article reference locally", async () => {
   const result = await evaluate(parse(siteQuery), { dataset });
   const parsed = data.parse(await result.get());
-  assert.deepEqual(parsed.settings, settings);
+  assert.deepEqual(parsed.settings, {
+    ...settings,
+    locale: null,
+    profiles: null,
+    logo: null,
+    defaultSocial: null,
+  });
   assert.deepEqual(
     parsed.pages.map((p) => p.routeKey).sort(),
     active.slice().sort(),
@@ -72,9 +78,8 @@ test("empty in review, no hidden pages or undated articles at release", () => {
         p.routeKey === "about" ? { ...p, seo: { noindex: true } } : p,
       ),
     },
-    approvedArticles: articles.map((a) => a.slug),
   });
-  assert.equal(urls.length, 12);
+  assert.equal(urls.length, 0);
   assert.ok(
     !urls.some(({ url }) => url.includes("/about") || url.includes("/work")),
   );

@@ -61,6 +61,25 @@ export type SiteSettings = {
   _updatedAt: string;
   _rev: string;
   name?: string;
+  logo?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
+  defaultSocial?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
+  profiles?: Array<string>;
+  locale?: "en_US";
+  contactEmail?: string;
   cta?: string;
   nav?: Array<
     {
@@ -74,6 +93,22 @@ export type SiteSettings = {
   >;
 };
 
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
+};
+
 export type Seo = {
   _type: "seo";
   title?: string;
@@ -83,6 +118,7 @@ export type Seo = {
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
+    alt?: string;
     _type: "image";
   };
   canonical?: string;
@@ -127,6 +163,7 @@ export type PortableText = Array<
     }
   | {
       image?: FigureImage;
+      decorative?: boolean;
       alt?: string;
       caption?: string;
       _type: "figure";
@@ -211,6 +248,7 @@ export type Article = {
     } & ArticleReference
   >;
   seo?: Seo;
+  approved?: boolean;
 };
 
 export type Author = {
@@ -222,22 +260,17 @@ export type Author = {
   title?: string;
   slug?: Slug;
   description?: string;
-};
-
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
-};
-
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
+  role?: string;
+  expertise?: Array<string>;
+  headshot?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
+  profiles?: Array<string>;
 };
 
 export type Slug = {
@@ -304,6 +337,7 @@ export type Service = {
         title?: string;
         text?: string;
         image?: FigureImage;
+        decorative?: boolean;
         alt?: string;
         caption?: string;
         _type: "textFigure";
@@ -330,6 +364,7 @@ export type Service = {
       }
   >;
   seo?: Seo;
+  approved?: boolean;
 };
 
 export type Page = {
@@ -398,6 +433,7 @@ export type Page = {
         title?: string;
         text?: string;
         image?: FigureImage;
+        decorative?: boolean;
         alt?: string;
         caption?: string;
         _type: "textFigure";
@@ -424,6 +460,7 @@ export type Page = {
       }
   >;
   seo?: Seo;
+  approved?: boolean;
 };
 
 export type SanityReleaseMetadata = {
@@ -567,6 +604,8 @@ export type AllSanitySchemaTypes =
   | Topic
   | PageReference
   | SiteSettings
+  | SanityImageCrop
+  | SanityImageHotspot
   | Seo
   | PortableText
   | ServiceReference
@@ -576,8 +615,6 @@ export type AllSanitySchemaTypes =
   | AuthorReference
   | Article
   | Author
-  | SanityImageCrop
-  | SanityImageHotspot
   | Slug
   | Service
   | Page
@@ -594,38 +631,51 @@ export type AllSanitySchemaTypes =
 
 // Source: ../../packages/content/query.ts
 // Variable: siteQuery
-// Query: {"settings":*[_type=="siteSettings"][0]{name,cta,"nav":nav[]->routeKey,"footer":footer[]->routeKey},"pages":*[_type in ["page","service"]]{title,summary,routeKey,cta,"method":coalesce(method,[]),"faq":coalesce(faq,[]),"comparison":coalesce(comparison,[]),"related":coalesce(related[]->routeKey,[]),"sections":coalesce(sections[_type!="caseTeaser"][]{_type,_key,title,_type=="hero"=>{summary},_type=="serviceGrid"=>{"services":coalesce(services[]->routeKey,[])},_type=="action"=>{label,destination{external,"routeKey":internal->routeKey,"slug":internal->slug.current}},_type=="questions"=>{items},_type=="textFigure"=>{text,alt,caption,"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="readingList"=>{"articles":coalesce(articles[]->slug.current,[])}},[]),"seo":coalesce(seo{...,"image":social.asset->url},{}),"body":coalesce(body[]{..., _type=="figure"=>{"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="block"=>{markDefs[]{...,"routeKey":internal->routeKey,"slug":internal->slug.current}}},[])},"articles":*[_type=="article"]|order(date desc){title,summary,"slug":slug.current,coverTitle,"topics":topics[]->title,"author":author->title,date,updated,"cover":cover{"src":asset->url,alt},"services":services[]->routeKey,"related":coalesce(related[]->slug.current,[]),"seo":coalesce(seo{...,"image":social.asset->url},{}),body[]{..., _type=="figure"=>{"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="block"=>{markDefs[]{...,"routeKey":internal->routeKey,"slug":internal->slug.current}}}}}
+// Query: {"settings":*[_type=="siteSettings"][0]{name,cta,locale,profiles,"logo":logo.asset->url,"defaultSocial":defaultSocial{"src":asset->url,alt,hotspot},"nav":coalesce(nav[]->routeKey,[]),"footer":coalesce(footer[]->routeKey,[])},"pages":*[_type in ["page","service"]]{"approved":coalesce(approved,false),title,summary,routeKey,cta,"method":coalesce(method,[]),"faq":coalesce(faq,[]),"comparison":coalesce(comparison,[]),"related":coalesce(related[]->routeKey,[]),"sections":coalesce(sections[_type!="caseTeaser"][]{_type,_key,title,_type=="hero"=>{summary},_type=="serviceGrid"=>{"services":coalesce(services[]->routeKey,[])},_type=="action"=>{label,destination{external,"routeKey":internal->routeKey,"slug":internal->slug.current}},_type=="questions"=>{items},_type=="textFigure"=>{text,"alt":select(decorative==true=>"",alt),caption,"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="readingList"=>{"articles":coalesce(articles[]->slug.current,[])}},[]),"seo":coalesce(seo{title,description,"noindex":coalesce(noindex,false),"social":social{"src":asset->url,alt,hotspot}},{}),"body":coalesce(body[]{..., _type=="figure"=>{"alt":select(decorative==true=>"",alt),"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="block"=>{markDefs[]{...,"routeKey":internal->routeKey,"slug":internal->slug.current}}},[])},"articles":*[_type=="article"]|order(date desc){"approved":coalesce(approved,false),title,summary,"slug":slug.current,coverTitle,"topics":topics[]->title,"author":author->title,date,updated,"cover":cover{"src":asset->url,alt,hotspot},"services":coalesce(services[]->routeKey,[]),"related":coalesce(related[]->slug.current,[]),"seo":coalesce(seo{title,description,"noindex":coalesce(noindex,false),"social":social{"src":asset->url,alt,hotspot}},{}),body[]{..., _type=="figure"=>{"alt":select(decorative==true=>"",alt),"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="block"=>{markDefs[]{...,"routeKey":internal->routeKey,"slug":internal->slug.current}}}}}
 export type SiteQueryResult = {
   settings: {
     name: string | null;
     cta: string | null;
-    nav: Array<
-      | "about"
-      | "advisory"
-      | "build"
-      | "capabilities"
-      | "contact"
-      | "home"
-      | "insights"
-      | "modernize"
-      | "operate"
-      | null
-    > | null;
-    footer: Array<
-      | "about"
-      | "advisory"
-      | "build"
-      | "capabilities"
-      | "contact"
-      | "home"
-      | "insights"
-      | "modernize"
-      | "operate"
-      | null
-    > | null;
+    locale: "en_US" | null;
+    profiles: Array<string> | null;
+    logo: string | null;
+    defaultSocial: {
+      src: string | null;
+      alt: string | null;
+      hotspot: SanityImageHotspot | null;
+    } | null;
+    nav:
+      | Array<never>
+      | Array<
+          | "about"
+          | "advisory"
+          | "build"
+          | "capabilities"
+          | "contact"
+          | "home"
+          | "insights"
+          | "modernize"
+          | "operate"
+          | null
+        >;
+    footer:
+      | Array<never>
+      | Array<
+          | "about"
+          | "advisory"
+          | "build"
+          | "capabilities"
+          | "contact"
+          | "home"
+          | "insights"
+          | "modernize"
+          | "operate"
+          | null
+        >;
   } | null;
   pages: Array<
     | {
+        approved: boolean | false;
         title: string | null;
         summary: string | null;
         routeKey:
@@ -751,7 +801,7 @@ export type SiteQueryResult = {
                   _key: string;
                   title: string | null;
                   text: string | null;
-                  alt: string | null;
+                  alt: string | "" | null;
                   caption: string | null;
                   src: string | null;
                   width: number | null;
@@ -759,22 +809,17 @@ export type SiteQueryResult = {
                 }
             >;
         seo:
+          | {}
           | {
-              _type: "seo";
-              title?: string;
-              description?: string;
-              social?: {
-                asset?: SanityImageAssetReference;
-                media?: unknown;
-                hotspot?: SanityImageHotspot;
-                crop?: SanityImageCrop;
-                _type: "image";
-              };
-              canonical?: string;
-              noindex?: boolean;
-              image: string | null;
-            }
-          | {};
+              title: string | null;
+              description: string | null;
+              noindex: boolean | false;
+              social: {
+                src: string | null;
+                alt: string | null;
+                hotspot: SanityImageHotspot | null;
+              } | null;
+            };
         body:
           | Array<never>
           | Array<
@@ -836,7 +881,8 @@ export type SiteQueryResult = {
                 }
               | {
                   image?: FigureImage;
-                  alt?: string;
+                  decorative?: boolean;
+                  alt: string | "" | null;
                   caption?: string;
                   _type: "figure";
                   _key: string;
@@ -853,6 +899,7 @@ export type SiteQueryResult = {
             >;
       }
     | {
+        approved: boolean | false;
         title: string | null;
         summary: string | null;
         routeKey: "aem" | "migration" | "next" | "sanity" | null;
@@ -968,7 +1015,7 @@ export type SiteQueryResult = {
                   _key: string;
                   title: string | null;
                   text: string | null;
-                  alt: string | null;
+                  alt: string | "" | null;
                   caption: string | null;
                   src: string | null;
                   width: number | null;
@@ -976,22 +1023,17 @@ export type SiteQueryResult = {
                 }
             >;
         seo:
+          | {}
           | {
-              _type: "seo";
-              title?: string;
-              description?: string;
-              social?: {
-                asset?: SanityImageAssetReference;
-                media?: unknown;
-                hotspot?: SanityImageHotspot;
-                crop?: SanityImageCrop;
-                _type: "image";
-              };
-              canonical?: string;
-              noindex?: boolean;
-              image: string | null;
-            }
-          | {};
+              title: string | null;
+              description: string | null;
+              noindex: boolean | false;
+              social: {
+                src: string | null;
+                alt: string | null;
+                hotspot: SanityImageHotspot | null;
+              } | null;
+            };
         body:
           | Array<never>
           | Array<
@@ -1053,7 +1095,8 @@ export type SiteQueryResult = {
                 }
               | {
                   image?: FigureImage;
-                  alt?: string;
+                  decorative?: boolean;
+                  alt: string | "" | null;
                   caption?: string;
                   _type: "figure";
                   _key: string;
@@ -1071,6 +1114,7 @@ export type SiteQueryResult = {
       }
   >;
   articles: Array<{
+    approved: boolean | false;
     title: string | null;
     summary: string | null;
     slug: string | null;
@@ -1082,41 +1126,39 @@ export type SiteQueryResult = {
     cover: {
       src: string | null;
       alt: string | null;
+      hotspot: SanityImageHotspot | null;
     } | null;
-    services: Array<
-      | "about"
-      | "advisory"
-      | "build"
-      | "capabilities"
-      | "contact"
-      | "home"
-      | "insights"
-      | "modernize"
-      | "operate"
-      | null
-      | "aem"
-      | "migration"
-      | "next"
-      | "sanity"
-    > | null;
+    services:
+      | Array<never>
+      | Array<
+          | "about"
+          | "advisory"
+          | "build"
+          | "capabilities"
+          | "contact"
+          | "home"
+          | "insights"
+          | "modernize"
+          | "operate"
+          | null
+          | "aem"
+          | "migration"
+          | "next"
+          | "sanity"
+        >;
     related: Array<never> | Array<string | null>;
     seo:
+      | {}
       | {
-          _type: "seo";
-          title?: string;
-          description?: string;
-          social?: {
-            asset?: SanityImageAssetReference;
-            media?: unknown;
-            hotspot?: SanityImageHotspot;
-            crop?: SanityImageCrop;
-            _type: "image";
-          };
-          canonical?: string;
-          noindex?: boolean;
-          image: string | null;
-        }
-      | {};
+          title: string | null;
+          description: string | null;
+          noindex: boolean | false;
+          social: {
+            src: string | null;
+            alt: string | null;
+            hotspot: SanityImageHotspot | null;
+          } | null;
+        };
     body: Array<
       | {
           children?: Array<{
@@ -1175,7 +1217,8 @@ export type SiteQueryResult = {
         }
       | {
           image?: FigureImage;
-          alt?: string;
+          decorative?: boolean;
+          alt: string | "" | null;
           caption?: string;
           _type: "figure";
           _key: string;
@@ -1196,7 +1239,7 @@ export type SiteQueryResult = {
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '{\n"settings":*[_type=="siteSettings"][0]{name,cta,"nav":nav[]->routeKey,"footer":footer[]->routeKey},\n"pages":*[_type in ["page","service"]]{\ntitle,summary,routeKey,cta,"method":coalesce(method,[]),"faq":coalesce(faq,[]),"comparison":coalesce(comparison,[]),\n"related":coalesce(related[]->routeKey,[]),\n"sections":coalesce(sections[_type!="caseTeaser"][]{\n_type,_key,title,\n_type=="hero"=>{summary},\n_type=="serviceGrid"=>{"services":coalesce(services[]->routeKey,[])},\n_type=="action"=>{label,destination{external,"routeKey":internal->routeKey,"slug":internal->slug.current}},\n_type=="questions"=>{items},\n_type=="textFigure"=>{text,alt,caption,"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},\n_type=="readingList"=>{"articles":coalesce(articles[]->slug.current,[])}\n},[]),\n"seo":coalesce(seo{...,"image":social.asset->url},{}),\n"body":coalesce(body[]{..., _type=="figure"=>{"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="block"=>{markDefs[]{...,"routeKey":internal->routeKey,"slug":internal->slug.current}}},[])\n},\n"articles":*[_type=="article"]|order(date desc){\ntitle,summary,"slug":slug.current,coverTitle,"topics":topics[]->title,"author":author->title,date,updated,\n"cover":cover{"src":asset->url,alt},"services":services[]->routeKey,"related":coalesce(related[]->slug.current,[]),\n"seo":coalesce(seo{...,"image":social.asset->url},{}),\nbody[]{..., _type=="figure"=>{"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="block"=>{markDefs[]{...,"routeKey":internal->routeKey,"slug":internal->slug.current}}}\n}\n}': SiteQueryResult;
+    '{\n"settings":*[_type=="siteSettings"][0]{name,cta,locale,profiles,"logo":logo.asset->url,"defaultSocial":defaultSocial{"src":asset->url,alt,hotspot},"nav":coalesce(nav[]->routeKey,[]),"footer":coalesce(footer[]->routeKey,[])},\n"pages":*[_type in ["page","service"]]{\n"approved":coalesce(approved,false),title,summary,routeKey,cta,"method":coalesce(method,[]),"faq":coalesce(faq,[]),"comparison":coalesce(comparison,[]),\n"related":coalesce(related[]->routeKey,[]),\n"sections":coalesce(sections[_type!="caseTeaser"][]{\n_type,_key,title,\n_type=="hero"=>{summary},\n_type=="serviceGrid"=>{"services":coalesce(services[]->routeKey,[])},\n_type=="action"=>{label,destination{external,"routeKey":internal->routeKey,"slug":internal->slug.current}},\n_type=="questions"=>{items},\n_type=="textFigure"=>{text,"alt":select(decorative==true=>"",alt),caption,"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},\n_type=="readingList"=>{"articles":coalesce(articles[]->slug.current,[])}\n},[]),\n"seo":coalesce(seo{title,description,"noindex":coalesce(noindex,false),"social":social{"src":asset->url,alt,hotspot}},{}),\n"body":coalesce(body[]{..., _type=="figure"=>{"alt":select(decorative==true=>"",alt),"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="block"=>{markDefs[]{...,"routeKey":internal->routeKey,"slug":internal->slug.current}}},[])\n},\n"articles":*[_type=="article"]|order(date desc){\n"approved":coalesce(approved,false),title,summary,"slug":slug.current,coverTitle,"topics":topics[]->title,"author":author->title,date,updated,\n"cover":cover{"src":asset->url,alt,hotspot},"services":coalesce(services[]->routeKey,[]),"related":coalesce(related[]->slug.current,[]),\n"seo":coalesce(seo{title,description,"noindex":coalesce(noindex,false),"social":social{"src":asset->url,alt,hotspot}},{}),\nbody[]{..., _type=="figure"=>{"alt":select(decorative==true=>"",alt),"src":image.asset->url,"width":image.asset->metadata.dimensions.width,"height":image.asset->metadata.dimensions.height},_type=="block"=>{markDefs[]{...,"routeKey":internal->routeKey,"slug":internal->slug.current}}}\n}\n}': SiteQueryResult;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

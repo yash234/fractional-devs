@@ -148,16 +148,28 @@ const block = z
     children: z.array(z.object({ text: z.string() }).passthrough()).optional(),
   })
   .passthrough();
+const picture = z.object({
+  src: z.url().startsWith("https://cdn.sanity.io/"),
+  alt: str,
+  hotspot: z
+    .object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) })
+    .nullish(),
+});
 const seo = z
   .object({
-    title: str.nullish(),
-    description: str.nullish(),
-    canonical: z.url({ protocol: /^https$/ }).nullish(),
+    title: z.string().nullish(),
+    description: z.string().nullish(),
+
     noindex: z.boolean().optional(),
-    image: z.url().nullish(),
+    social: picture.nullish(),
   })
   .optional();
-const base = z.object({ title: str, summary: str, seo });
+const base = z.object({
+  approved: z.boolean().optional(),
+  title: str,
+  summary: str,
+  seo,
+});
 const section = z.object({ _key: str, title: str });
 const sectionSchema = z.discriminatedUnion("_type", [
   section.extend({ _type: z.literal("hero"), summary: str }),
@@ -180,7 +192,7 @@ const sectionSchema = z.discriminatedUnion("_type", [
     _type: z.literal("textFigure"),
     text: str,
     src: z.url().startsWith("https://cdn.sanity.io/"),
-    alt: str,
+    alt: z.string(),
     caption: str,
     width: z.number(),
     height: z.number(),
@@ -207,7 +219,7 @@ export const article = base.extend({
   body: z.array(block).min(1),
   services: z.array(key),
   related: z.array(slug).default([]),
-  cover: z.object({ src: z.url(), alt: str }).nullish(),
+  cover: picture.nullish(),
 });
 export type Page = z.infer<typeof page>;
 export type Article = z.infer<typeof article>;
@@ -218,6 +230,10 @@ export const data = z
     articles: z.array(article),
     settings: z.object({
       name: str,
+      locale: z.literal("en_US").nullish(),
+      profiles: z.array(z.url({ protocol: /^https$/ })).nullish(),
+      logo: z.url().startsWith("https://cdn.sanity.io/").nullish(),
+      defaultSocial: picture.nullish(),
       cta: str,
       nav: z.array(key),
       footer: z.array(key),
@@ -231,31 +247,5 @@ export const data = z
   );
 export type Data = z.infer<typeof data>;
 
-// The caller must supply a published snapshot and an explicit allowlist.
-// Neither review app supplies a release configuration.
-export function sitemapEntries(release?: {
-  origin: string;
-  published: Data;
-  approvedArticles: string[];
-}) {
-  if (!release) return [];
-  const { origin, published, approvedArticles } = release;
-  if (new URL(origin).protocol !== "https:")
-    throw Error("An HTTPS site origin is required");
-  const pages = published.pages
-    .filter((p) => active.includes(p.routeKey) && !p.seo?.noindex)
-    .map((p) => routes[p.routeKey].path);
-  const guides = published.articles
-    .filter(
-      (a) =>
-        a.date &&
-        approvedArticles.includes(a.slug) &&
-        slug.safeParse(a.slug).success &&
-        !a.seo?.noindex,
-    )
-    .map((a) => "/insights/" + a.slug);
-  return [...new Set([...pages, ...guides])].map((path) => ({
-    url: new URL(path, origin).href,
-  }));
-}
 export * from "./policy";
+export * from "./publication";
