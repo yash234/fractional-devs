@@ -165,7 +165,6 @@ const seo = z
   })
   .optional();
 const base = z.object({
-  approved: z.boolean().optional(),
   title: str,
   summary: str,
   seo,

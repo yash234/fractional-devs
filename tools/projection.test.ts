@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { evaluate, parse } from "groq-js";
 import { data, active, routes } from "../packages/content";
-import { siteQuery } from "../packages/content/query";
+import { siteQuery, sitemapQuery } from "../packages/content/query";
 import { fixtures } from "../packages/fixtures";
 const ref = (id: string) => ({ _type: "reference", _ref: id, _key: id });
 const { articles, pages, settings } = fixtures;
@@ -68,21 +68,27 @@ test("reject collisions, missing content, and gated keys", () => {
     assert.equal(data.safeParse(invalid).success, false);
 });
 import { sitemapEntries } from "../packages/content";
-test("empty in review, no hidden pages or undated articles at release", () => {
-  assert.deepEqual(sitemapEntries(), []);
-  const urls = sitemapEntries({
-    origin: "https://example.com",
-    published: {
-      ...fixtures,
-      pages: pages.map((p) =>
-        p.routeKey === "about" ? { ...p, seo: { noindex: true } } : p,
-      ),
-    },
-  });
-  assert.equal(urls.length, 0);
-  assert.ok(
-    !urls.some(({ url }) => url.includes("/about") || url.includes("/work")),
-  );
+const origin = "https://example.com";
+async function urlsFor(records: unknown[]) {
+  const result = await evaluate(parse(sitemapQuery), { dataset: records });
+  return sitemapEntries(origin, await result.get()).map((v) => v.url);
+}
+test("published routes only need a path and no search exclusion", async () => {
+  const service = { _type: "service", routeKey: "aem" };
+  const guide = { _type: "article", slug: { current: "standalone" } };
+  assert.deepEqual(await urlsFor([]), []);
+  for (const doc of [service, guide]) {
+    for (const seo of [undefined, {}, { noindex: false }]) {
+      assert.deepEqual(await urlsFor([{ ...doc, seo }]), [
+        origin +
+          (doc === service
+            ? "/modernize/aem-to-sanity"
+            : "/insights/standalone"),
+      ]);
+    }
+    assert.deepEqual(await urlsFor([{ ...doc, seo: { noindex: true } }]), []);
+  }
+  assert.deepEqual(await urlsFor([{ _type: "page", routeKey: "work" }]), []);
 });
 test("curated sections resolve references while case studies remain private", async () => {
   const decorated = dataset.map((item) =>
@@ -131,36 +137,24 @@ test("curated sections resolve references while case studies remain private", as
 });
 
 import { tracker } from "../packages/site/events";
-import { graph, publication } from "../packages/content";
-test("simulated release follows approval, editorial exclusion and slug changes", () => {
-  const origin = "https://example.com";
-  const published = {
-    settings,
-    pages: pages.map((p) => ({
-      ...p,
-      approved: true,
-      seo: { noindex: p.routeKey === "about" },
-    })),
-    articles: articles.map((a) => ({
-      ...a,
-      body: a.body.map((b) =>
-        b._type === "figure"
-          ? { ...b, src: "https://cdn.sanity.io/images/example.png" }
-          : b,
-      ),
-      approved: true,
-      date: "2026-01-01T00:00:00Z",
-    })),
-  };
-  const urls = () => sitemapEntries({ origin, published }).map((v) => v.url);
-  assert.equal(urls().length, 16);
-  assert.ok(urls().includes(origin + "/insights?page=2"));
-  assert.ok(!urls().includes(origin + "/about"));
-  const old = published.articles[0].slug;
-  published.articles[0].slug = "new-slug";
-  assert.ok(!urls().includes(origin + "/insights/" + old));
+import { graph } from "../packages/content";
+test("published snapshot follows slug changes, noindex and unpublishing", async () => {
+  const records = dataset.map((d) =>
+    d._id === "about" ? { ...d, seo: { noindex: true } } : d,
+  );
+  const urls = await urlsFor(records);
+  assert.equal(urls.length, 16);
+  assert.ok(urls.includes(origin + "/insights?page=2"));
+  assert.ok(!urls.includes(origin + "/about"));
+  const old = articles[0].slug;
+  const renamed = records.map((d) =>
+    d._id === old ? { ...d, slug: { current: "new-slug" } } : d,
+  );
+  const updated = await urlsFor(renamed);
   const url = origin + "/insights/new-slug";
-  assert.ok(urls().includes(url));
+  assert.ok(
+    updated.includes(url) && !updated.includes(origin + "/insights/" + old),
+  );
   const result = graph(
     url,
     settings,
@@ -169,15 +163,13 @@ test("simulated release follows approval, editorial exclusion and slug changes",
       routes.insights,
       { path: "/insights/new-slug", label: "Guide" },
     ],
-    published.articles[0],
+    articles[0],
   );
   assert.equal(result["@graph"][1].mainEntityOfPage, url);
-  published.articles[0].approved = false;
+  const removed = await urlsFor(renamed.filter((d) => d._id !== old));
   assert.ok(
-    !urls().includes(url) && !urls().includes(origin + "/insights?page=2"),
+    !removed.includes(url) && !removed.includes(origin + "/insights?page=2"),
   );
-  published.pages[1].summary = published.pages[0].summary;
-  assert.throws(() => publication(published));
 });
 test("consent, navigation and server receipt deduplication", () => {
   const events: Record<string, string>[] = [];

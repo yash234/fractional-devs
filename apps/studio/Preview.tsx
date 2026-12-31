@@ -2,7 +2,6 @@ import { previewText } from "@fd/sanity-schema";
 import type { UserViewComponent } from "sanity/structure";
 export const Preview: UserViewComponent = ({ document }) => {
   const d = document.displayed as Parameters<typeof previewText>[0] & {
-    approved?: boolean;
     seo?: { noindex?: boolean; social?: { alt?: string } };
     author?: unknown;
     date?: string;
@@ -11,7 +10,6 @@ export const Preview: UserViewComponent = ({ document }) => {
   if (!d) return null;
   const { title, description, path } = previewText(d);
   const reasons = [
-    !d.approved && "Awaiting editorial approval",
     !document.published && "Unpublished",
     document.draft && "Unsaved to the published version",
     !path && "Missing or disabled path",
@@ -32,7 +30,7 @@ export const Preview: UserViewComponent = ({ document }) => {
         <p>{description}</p>
       </div>
       <h2>Local checks</h2>
-      <p>{reasons.join(" · ") || "Ready for site checks"}</p>
+      <p>{reasons.join(" · ") || "Published and eligible for search"}</p>
       <p>
         Illustration only. Deployment rules still apply. Search engines may
         rewrite snippets. Check indexing in Search Console.

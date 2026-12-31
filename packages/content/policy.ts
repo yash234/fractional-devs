@@ -7,34 +7,35 @@ export function originOf(raw?: string) {
   )
     return;
   if (
-    /\.(vercel\.app|local|localhost|test|invalid|internal)$/.test(raw) ||
+    /\.(local|localhost|test|invalid|internal)$/.test(raw) ||
     raw === "https://vercel.app"
   )
     return;
   return raw;
 }
-export function release(env: Env, brand: Brand, host: string, draft = false) {
-  const origin = originOf(env.SITE_ORIGIN);
-  if (
-    !origin ||
-    draft ||
-    env.VERCEL_ENV !== "production" ||
-    env.SEO_INDEXING_ENABLED !== "true" ||
-    env.PRIMARY_BRAND !== brand ||
-    env.CONTENT_MODE !== "published" ||
-    !env.SANITY_PROJECT_ID ||
-    !env.SANITY_DATASET ||
-    host.toLowerCase() !== new URL(origin).host
-  )
-    return;
-  const gtm = env.NEXT_PUBLIC_GTM_ID;
-  return {
-    origin,
-    gtm:
-      env.ANALYTICS_ENABLED === "true" && gtm && /^GTM-[A-Z0-9]+$/.test(gtm)
-        ? gtm
-        : undefined,
-  };
+// Prefer an explicit custom domain, otherwise use the stable project alias.
+export function siteOrigin(env: Env, brand: Brand) {
+  if (env.SITE_ORIGIN) return originOf(env.SITE_ORIGIN);
+  const hostname =
+    env.VERCEL_PROJECT_PRODUCTION_URL ||
+    "fractional-devs-" + brand + ".vercel.app";
+  return originOf("https://" + hostname);
+}
+export function canonicalOrigin(
+  env: Env,
+  brand: Brand,
+  host: string,
+  draft = false,
+) {
+  const origin = siteOrigin(env, brand);
+  if (!draft && origin && host.toLowerCase() === new URL(origin).host)
+    return origin;
+}
+export function analyticsId(env: Env) {
+  const id = env.NEXT_PUBLIC_GTM_ID;
+  return env.ANALYTICS_ENABLED === "true" && id && /^GTM-[A-Z0-9]+$/.test(id)
+    ? id
+    : undefined;
 }
 type Change = { from: string; to: string; reason: string; temporary?: boolean };
 export function redirectMap(entries: Change[], articlePaths: string[] = []) {

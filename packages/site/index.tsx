@@ -1,12 +1,13 @@
 import { Consent } from "./Consent";
 import { SectionView } from "./sections";
-import { site, policy, pageMeta } from "./search";
+import { site, requestOrigin, pageMeta } from "./search";
 export { robotsFor, sitemapFor } from "./search";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import {
   routes,
   graph,
+  analyticsId,
   pageSize,
   resolve,
   trail,
@@ -129,18 +130,19 @@ async function lookup({
         number > Math.ceil(count / pageSize);
     }
   }
-  const missing = !page || !!(r?.article && !article) || invalid;
-  const gate = await policy(brand);
+  const missing = (r?.article ? !article : !page) || invalid;
+  const origin = data === fixtures ? undefined : await requestOrigin(brand);
   const canonical =
-    gate && !missing && !filtered && !(article ?? page)?.seo?.noindex
-      ? gate.origin + path + (number > 1 ? "?page=" + number : "")
+    origin && !missing && !filtered && !(article ?? page)?.seo?.noindex
+      ? origin + path + (number > 1 ? "?page=" + number : "")
       : undefined;
-  return { data, path, page, article, missing, number, canonical, gate };
+  return { data, path, page, article, missing, number, canonical };
 }
 export async function metadata(props: Props, brand: Brand): Promise<Metadata> {
   const { article, page, data, missing, number, canonical, path } =
     await lookup({ ...props, brand });
-  if (missing || !page)
+  const doc = article ?? page;
+  if (missing || !doc)
     return {
       title:
         path === "/showcase"
@@ -150,7 +152,7 @@ export async function metadata(props: Props, brand: Brand): Promise<Metadata> {
             : "Page unavailable",
       robots: { index: false, follow: false },
     };
-  return pageMeta(article ?? page, data.settings, number, canonical);
+  return pageMeta(doc, data.settings, number, canonical);
 }
 function Json({ value }: { value: unknown }) {
   return (
@@ -167,7 +169,7 @@ export async function Site({
   params,
   searchParams,
 }: Props & { brand: Brand }) {
-  const { article, page, data, path, missing, canonical, gate } = await lookup({
+  const { article, page, data, path, missing, canonical } = await lookup({
     params,
     brand,
     searchParams,
@@ -190,13 +192,14 @@ export async function Site({
         </section>
       </Shell>
     );
-  if (missing || !page) notFound();
-  const id = page.routeKey,
+  if (missing) notFound();
+  const gtm = analyticsId(process.env);
+  const id = page?.routeKey ?? "insights",
     r = routes[id],
     home = id === "home";
-  const crumbs = trail(id).map(
-    (k) => routes[k] as { label: string; path: string },
-  );
+  const crumbs = trail(id)
+    .filter((k) => data.pages.some((p) => p.routeKey === k))
+    .map((k) => routes[k] as { label: string; path: string });
   if (article) crumbs.push({ path, label: article.title });
   const sub = children(id);
   const related = data.articles.filter(
@@ -229,136 +232,140 @@ export async function Site({
           <Reading a={article} items={data.articles} />
         </>
       ) : (
-        <>
-          {home ? (
-            <Hero brand={brand} page={page} />
-          ) : (
-            <div className="panel stack">
-              <h1>{page.title}</h1>
-              <p className="lead max-w-3xl">{page.summary}</p>
-            </div>
-          )}
-          {(home || id === "capabilities") && (
-            <section className="stack">
-              <h2>Engineering services</h2>
-              <p>
-                Assess your current platform, plan a migration, build a new site
-                or bring senior engineers into your team.
-              </p>
-              <Services pages={data.pages} />
-            </section>
-          )}
-          {home && (
-            <section className="stack">
-              <h2>Selected expertise</h2>
-              <div className="grid2">
-                <div className="panel stack bg-surface">
-                  <p className="label">Migration planning</p>
-                  <h3>
-                    <a className="text-ink" href={routes.aem.path}>
-                      {routes.aem.label}
-                    </a>
-                  </h3>
-                  <p>{data.pages.find((p) => p.routeKey === "aem")?.summary}</p>
-                  <a
-                    className="inline-block label"
-                    href={routes.migration.path}
-                  >
-                    Explore Sanity migration ↗
-                  </a>
-                </div>
-                <FAQ
-                  items={data.pages
-                    .filter(
-                      (p) => p.routeKey === "aem" || p.routeKey === "next",
-                    )
-                    .flatMap((p) => p.faq)}
-                />
+        page && (
+          <>
+            {home ? (
+              <Hero brand={brand} page={page} />
+            ) : (
+              <div className="panel stack">
+                <h1>{page.title}</h1>
+                <p className="lead max-w-3xl">{page.summary}</p>
               </div>
-            </section>
-          )}
-          {page.method.length > 0 && (
-            <section className="stack">
-              <h2>{id === "about" ? "How we work" : "Delivery approach"}</h2>
-              <div className="grid3">
-                {page.method.map((m, i) => (
-                  <Panel key={m}>
-                    <span className="label">0{i + 1}</span>
-                    <p>{m}</p>
-                  </Panel>
-                ))}
-              </div>
-            </section>
-          )}
-          {page.body.length > 0 && (
-            <section>
-              <Rich body={page.body} />
-            </section>
-          )}
-          {page.sections?.map((item) => (
-            <SectionView key={item._key} item={item} data={data} />
-          ))}
-          {page.comparison.length > 0 && (
-            <section className="stack">
-              <h2>Implementation decisions</h2>
-              <Table
-                columns={["Starting point", "Implementation"]}
-                rows={page.comparison.map((c) => [c.item, c.detail])}
-              />
-            </section>
-          )}
-          {id === "insights" && (
-            <Listing items={data.articles} query={await searchParams} />
-          )}
-          {(r.template === "service" ||
-            (r.template === "stage" && sub.length > 0) ||
-            id === "insights") && (
-            <section className="stack">
-              <h2>Related capabilities</h2>
-              <Services
-                pages={data.pages}
-                ids={
-                  page.related.length
-                    ? page.related
-                    : id === "insights"
-                      ? ["migration", "build"]
-                      : sub.length
-                        ? sub
-                        : [
-                            r.parent as Key,
-                            ...children(r.parent as Key).filter(
-                              (k) => k !== id,
-                            ),
-                          ]
-                }
-              />
-            </section>
-          )}
-          {id === "contact" && (
-            <section className="max-w-2xl">
-              <Inquiry options={stages.map((k) => routes[k].label)} />
-            </section>
-          )}
-          {page.faq.length > 0 && (
-            <section className="stack">
-              <h2>Frequently asked questions</h2>
-              <FAQ items={page.faq} />
-            </section>
-          )}
-          {(home || ["stage", "service"].includes(r.template)) &&
-            cards.length > 0 && (
+            )}
+            {(home || id === "capabilities") && (
               <section className="stack">
-                <h2>Technical insights</h2>
-                <Cards items={cards.slice(0, home ? 3 : 2)} />
-                <a className="inline-block" href="/insights">
-                  Explore all insights ↗
-                </a>
+                <h2>Engineering services</h2>
+                <p>
+                  Assess your current platform, plan a migration, build a new
+                  site or bring senior engineers into your team.
+                </p>
+                <Services pages={data.pages} />
               </section>
             )}
-        </>
+            {home && (
+              <section className="stack">
+                <h2>Selected expertise</h2>
+                <div className="grid2">
+                  <div className="panel stack bg-surface">
+                    <p className="label">Migration planning</p>
+                    <h3>
+                      <a className="text-ink" href={routes.aem.path}>
+                        {routes.aem.label}
+                      </a>
+                    </h3>
+                    <p>
+                      {data.pages.find((p) => p.routeKey === "aem")?.summary}
+                    </p>
+                    <a
+                      className="inline-block label"
+                      href={routes.migration.path}
+                    >
+                      Explore Sanity migration ↗
+                    </a>
+                  </div>
+                  <FAQ
+                    items={data.pages
+                      .filter(
+                        (p) => p.routeKey === "aem" || p.routeKey === "next",
+                      )
+                      .flatMap((p) => p.faq)}
+                  />
+                </div>
+              </section>
+            )}
+            {page.method.length > 0 && (
+              <section className="stack">
+                <h2>{id === "about" ? "How we work" : "Delivery approach"}</h2>
+                <div className="grid3">
+                  {page.method.map((m, i) => (
+                    <Panel key={m}>
+                      <span className="label">0{i + 1}</span>
+                      <p>{m}</p>
+                    </Panel>
+                  ))}
+                </div>
+              </section>
+            )}
+            {page.body.length > 0 && (
+              <section>
+                <Rich body={page.body} />
+              </section>
+            )}
+            {page.sections?.map((item) => (
+              <SectionView key={item._key} item={item} data={data} />
+            ))}
+            {page.comparison.length > 0 && (
+              <section className="stack">
+                <h2>Implementation decisions</h2>
+                <Table
+                  columns={["Starting point", "Implementation"]}
+                  rows={page.comparison.map((c) => [c.item, c.detail])}
+                />
+              </section>
+            )}
+            {id === "insights" && (
+              <Listing items={data.articles} query={await searchParams} />
+            )}
+            {(r.template === "service" ||
+              (r.template === "stage" && sub.length > 0) ||
+              id === "insights") && (
+              <section className="stack">
+                <h2>Related capabilities</h2>
+                <Services
+                  pages={data.pages}
+                  ids={
+                    page.related.length
+                      ? page.related
+                      : id === "insights"
+                        ? ["migration", "build"]
+                        : sub.length
+                          ? sub
+                          : [
+                              r.parent as Key,
+                              ...children(r.parent as Key).filter(
+                                (k) => k !== id,
+                              ),
+                            ]
+                  }
+                />
+              </section>
+            )}
+            {id === "contact" && (
+              <section className="max-w-2xl">
+                <Inquiry options={stages.map((k) => routes[k].label)} />
+              </section>
+            )}
+            {page.faq.length > 0 && (
+              <section className="stack">
+                <h2>Frequently asked questions</h2>
+                <FAQ items={page.faq} />
+              </section>
+            )}
+            {(home || ["stage", "service"].includes(r.template)) &&
+              cards.length > 0 && (
+                <section className="stack">
+                  <h2>Technical insights</h2>
+                  <Cards items={cards.slice(0, home ? 3 : 2)} />
+                  <a className="inline-block" href="/insights">
+                    Explore all insights ↗
+                  </a>
+                </section>
+              )}
+          </>
+        )
       )}
-      {id !== "contact" && <CTA label={page.cta} />}
-      {canonical && gate?.gtm && <Consent url={canonical} id={gate.gtm} />}
+      {id !== "contact" && <CTA label={page?.cta ?? data.settings.cta} />}
+      {canonical && gtm && <Consent url={canonical} id={gtm} />}
     </Shell>
   );
 }

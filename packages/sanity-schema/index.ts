@@ -47,24 +47,15 @@ const routeSlug = field({
       ),
 });
 const groups = [{ name: "search", title: "SEO & publishing" }];
-const ready = field({
-  name: "approved",
-  type: "boolean",
-  initialValue: false,
-  title: "Approved for release",
-  description:
-    "Confirm editorial, image, evidence and author permissions first. Publishing to a public dataset exposes the record even without approval.",
-  group: "search",
-});
 const seo = field({ name: "seo", type: "seo", group: "search" });
-/** Attach the shared SEO tab and release controls to any document. */
+/** Attach the shared SEO tab to any document. */
 export function withSeo(
   fields: FieldDefinition[],
   extraGroups: typeof groups = [],
 ) {
   return {
     groups: [...extraGroups, ...groups],
-    fields: [...fields, seo, ready],
+    fields: [...fields, seo],
   };
 }
 const decorative = field({ name: "decorative", type: "boolean" });
@@ -358,7 +349,7 @@ export const schemaTypes = [
         name: "noindex",
         initialValue: false,
         description:
-          "Exclude this document from search and the sitemap even after launch.",
+          "Exclude this document from search and the sitemap when published.",
         type: "boolean",
       }),
     ],

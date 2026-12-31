@@ -44,7 +44,6 @@ export default defineConfig({
                         "Missing summary, image alt or byline",
                         '!defined(summary) || (defined(seo.social.asset) && !defined(seo.social.alt)) || (_type=="article" && (!defined(author->title) || (defined(cover.asset) && !defined(cover.alt)))) || count(body[_type=="figure" && decorative!=true && !defined(alt)])>0',
                       ],
-                      ["Awaiting approval", "approved != true"],
                       ["Excluded from search", "seo.noindex == true"],
                       [
                         "Work & deferred routes (held)",

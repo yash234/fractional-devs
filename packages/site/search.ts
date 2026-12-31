@@ -2,21 +2,21 @@ import { headers, draftMode } from "next/headers";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { fixtures } from "@fd/fixtures";
-import { load } from "@fd/content/server";
+import { load, publishedSitemap } from "@fd/content/server";
 import {
   type Brand,
   type Article,
   type Data,
   type Page,
-  release,
-  sitemapEntries,
+  canonicalOrigin,
+  siteOrigin,
   socialImage,
   snippet,
   clean,
 } from "@fd/content";
 export const site = cache(() => load(fixtures));
-export const policy = cache(async (brand: Brand) =>
-  release(
+export const requestOrigin = cache(async (brand: Brand) =>
+  canonicalOrigin(
     process.env,
     brand,
     (await headers()).get("host") ?? "",
@@ -24,21 +24,16 @@ export const policy = cache(async (brand: Brand) =>
   ),
 );
 export async function robotsFor(brand: Brand) {
-  const gate = await policy(brand);
+  const origin = await requestOrigin(brand);
   return {
     rules: { userAgent: "*", allow: "/" },
-    sitemap: gate ? gate.origin + "/sitemap.xml" : undefined,
+    sitemap: origin ? origin + "/sitemap.xml" : undefined,
   };
 }
 export async function sitemapFor(brand: Brand) {
-  const gate = await policy(brand);
-  if (!gate) return [];
-  const entries = sitemapEntries({
-    origin: gate.origin,
-    published: await site(),
-  });
-  if (!entries.length) throw Error("Refusing empty launch sitemap");
-  return entries;
+  const origin = siteOrigin(process.env, brand);
+  if (!origin) throw Error("Invalid sitemap origin");
+  return publishedSitemap(origin);
 }
 export function pageMeta(
   doc: Page | Article,

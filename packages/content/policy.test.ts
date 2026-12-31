@@ -1,37 +1,37 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { release, originOf, snippet, redirectMap, headings } from "./index";
-const env = {
-  SITE_ORIGIN: "https://example.com",
-  CONTENT_MODE: "published",
-  PRIMARY_BRAND: "volt",
-  SEO_INDEXING_ENABLED: "true",
-  VERCEL_ENV: "production",
-  SANITY_PROJECT_ID: "test",
-  SANITY_DATASET: "published",
-};
-test("only the designated published site can open", () => {
-  for (const key of Object.keys(env))
+import {
+  canonicalOrigin,
+  siteOrigin,
+  originOf,
+  snippet,
+  redirectMap,
+  headings,
+} from "./index";
+test("each project gets its own origin without release flags", () => {
+  for (const brand of ["framework", "volt"] as const) {
+    const host = "fractional-devs-" + brand + ".vercel.app";
+    assert.equal(siteOrigin({}, brand), "https://" + host);
+    assert.equal(canonicalOrigin({}, brand, host), "https://" + host);
+    assert.equal(canonicalOrigin({}, brand, host, true), undefined);
+    assert.equal(canonicalOrigin({}, brand, "other.com"), undefined);
     assert.equal(
-      release({ ...env, [key]: "" }, "volt", "example.com"),
-      undefined,
+      siteOrigin({ SITE_ORIGIN: "https://example.com" }, brand),
+      "https://example.com",
     );
+    assert.equal(
+      siteOrigin({ VERCEL_PROJECT_PRODUCTION_URL: "demo.vercel.app" }, brand),
+      "https://demo.vercel.app",
+    );
+  }
   for (const x of [
     "http://example.com",
     "https://localhost",
-    "https://host.vercel.app",
     "https://foo.com/x",
     "https://user@foo.com",
     "https://*.foo.com",
   ])
     assert.equal(originOf(x), undefined);
-  assert.equal(release(env, "framework", "example.com"), undefined);
-  assert.equal(release(env, "volt", "other.com"), undefined);
-  assert.equal(release(env, "volt", "example.com", true), undefined);
-  assert.deepEqual(release(env, "volt", "example.com"), {
-    origin: env.SITE_ORIGIN,
-    gtm: undefined,
-  });
 });
 test("editorial validation", () => {
   assert.deepEqual(

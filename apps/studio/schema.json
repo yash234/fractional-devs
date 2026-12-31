@@ -1351,13 +1351,6 @@
           "name": "seo"
         },
         "optional": true
-      },
-      "approved": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "boolean"
-        },
-        "optional": true
       }
     }
   },
@@ -2126,13 +2119,6 @@
           "name": "seo"
         },
         "optional": true
-      },
-      "approved": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "boolean"
-        },
-        "optional": true
       }
     }
   },
@@ -2741,13 +2727,6 @@
         "value": {
           "type": "inline",
           "name": "seo"
-        },
-        "optional": true
-      },
-      "approved": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "boolean"
         },
         "optional": true
       }
