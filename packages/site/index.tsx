@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import {
   routes,
+  graph,
   pageSize,
   resolve,
   trail,
@@ -165,7 +166,7 @@ export async function Site({
   params,
   searchParams,
 }: Props & { brand: Brand }) {
-  const { article, page, data, path, missing, canonical, gate } = await lookup({
+  const { article, page, data, path, missing, canonical } = await lookup({
     params,
     brand,
     searchParams,
@@ -201,7 +202,7 @@ export async function Site({
     (a) => a.services.includes(id) || a.services.some((k) => sub.includes(k)),
   );
   const cards = related.length ? related : data.articles;
-  const origin = canonical && gate?.origin;
+
   return (
     <Shell brand={brand} current={r.path} data={data}>
       {!home && (
@@ -219,49 +220,11 @@ export async function Site({
           )}
         </nav>
       )}
-      {origin && !home && (
-        <Json
-          value={{
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: crumbs.map((c, i) => ({
-              "@type": "ListItem",
-              position: i + 1,
-              name: c.label,
-              item: new URL(c.path, origin).href,
-            })),
-          }}
-        />
-      )}
-      {origin && home && (
-        <Json
-          value={{
-            "@context": "https://schema.org",
-            "@type": "Organization",
-            name: data.settings.name,
-            url: origin,
-          }}
-        />
+      {canonical && (
+        <Json value={graph(canonical, data.settings, crumbs, article)} />
       )}
       {article ? (
         <>
-          {origin && (
-            <Json
-              value={{
-                "@context": "https://schema.org",
-                "@type": "Article",
-                headline: article.title,
-                author: {
-                  "@type":
-                    article.author === data.settings.name
-                      ? "Organization"
-                      : "Person",
-                  name: article.author,
-                },
-                datePublished: article.date ?? undefined,
-              }}
-            />
-          )}
           <Reading a={article} items={data.articles} />
         </>
       ) : (

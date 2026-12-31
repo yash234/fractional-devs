@@ -1,14 +1,25 @@
 import { PortableText, type PortableTextComponents } from "@portabletext/react";
-import { href, routes, type Article, type Block } from "@fd/content";
+import {
+  responsive,
+  pageSize,
+  href,
+  routes,
+  type Article,
+  type Block,
+} from "@fd/content";
 import { Table, Code } from "@fd/ui";
-const anchor = (b: {_key?:string}) => "heading-" + b._key;
+const anchor = (b: { _key?: string }) => "heading-" + b._key;
 const components: PortableTextComponents = {
   block: Object.fromEntries(
     (["h2", "h3", "h4", "h5", "h6"] as const).map((Tag) => [
       Tag,
-      ({ value, children }: { value: {_key?:string}; children?: React.ReactNode }) => (
-        <Tag id={anchor(value)}>{children}</Tag>
-      ),
+      ({
+        value,
+        children,
+      }: {
+        value: { _key?: string };
+        children?: React.ReactNode;
+      }) => <Tag id={anchor(value)}>{children}</Tag>,
     ]),
   ),
   marks: {
@@ -54,11 +65,11 @@ const components: PortableTextComponents = {
           </div>
         ) : (
           value.src?.startsWith("https://cdn.sanity.io/") &&
-          value.alt && (
+          (value.decorative || value.alt) && (
             <img
               width={value.width}
               height={value.height}
-              src={value.src}
+              {...responsive(value.src)}
               alt={value.alt}
             />
           )
@@ -83,7 +94,9 @@ export function Cards({ items }: { items: Article[] }) {
         <article className="panel bg-surface stack" key={a.slug}>
           {a.cover ? (
             <img
-              src={a.cover.src}
+              {...responsive(a.cover.src)}
+              width={960}
+              height={540}
               alt={a.cover.alt}
               className="aspect-video object-cover w-full"
             />
@@ -119,7 +132,7 @@ export function Listing({
   const filtered = items.filter(
     (a) => topic === topics[0] || a.topics.includes(topic),
   );
-  const pages = Math.ceil(filtered.length / 2);
+  const pages = Math.ceil(filtered.length / pageSize);
   const page =
     typeof query.page === "string" &&
     /^[1-9]\d*$/.test(query.page) &&
@@ -147,7 +160,7 @@ export function Listing({
         ))}
       </nav>
       {filtered.length ? (
-        <Cards items={filtered.slice(page * 2 - 2, page * 2)} />
+        <Cards items={filtered.slice((page - 1) * pageSize, page * pageSize)} />
       ) : (
         <p>No guides available.</p>
       )}
@@ -182,6 +195,13 @@ export function Reading({ a, items }: { a: Article; items: Article[] }) {
         <small>
           {a.author}{" "}
           {a.date && <time dateTime={a.date}>{a.date.slice(0, 10)}</time>}
+          {a.updated && (
+            <>
+              {" "}
+              · Updated{" "}
+              <time dateTime={a.updated}>{a.updated.slice(0, 10)}</time>
+            </>
+          )}
         </small>
       </div>
       <div className="reading mt-6">
