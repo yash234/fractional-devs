@@ -2,8 +2,9 @@ import {
   defineField as field,
   defineType as type,
   type ValidationContext,
+  type FieldDefinition,
 } from "sanity";
-import { active, routes, slug, type Key } from "@fd/content";
+import { headings, snippet, active, routes, slug, type Key } from "@fd/content";
 const required = (name: string, kind = "string") =>
   field({ name, type: kind, validation: (r) => r.required() });
 const title = required("title");
@@ -28,6 +29,7 @@ const keyList = (service: boolean) =>
     .map((value) => ({ value, title: routes[value].path }));
 const image = field({
   name: "image",
+  options: { hotspot: true },
   type: "image",
   validation: (r) => r.required(),
 });
@@ -44,7 +46,60 @@ const routeSlug = field({
           "Use an unreserved lowercase slug",
       ),
 });
-const seo = field({ name: "seo", type: "seo" });
+const groups = [{ name: "search", title: "SEO & publishing" }];
+const seo = field({ name: "seo", type: "seo", group: "search" });
+/** Attach the shared SEO tab to any document. */
+export function withSeo(
+  fields: FieldDefinition[],
+  extraGroups: typeof groups = [],
+) {
+  return {
+    groups: [...extraGroups, ...groups],
+    fields: [...fields, seo],
+  };
+}
+const decorative = field({ name: "decorative", type: "boolean" });
+const alt = field({
+  name: "alt",
+  type: "string",
+  validation: (r) =>
+    r.custom((v, c) =>
+      (c.parent as { decorative?: boolean })?.decorative
+        ? !v || "Leave decorative alt empty"
+        : !!v?.trim() || "Describe the informative image",
+    ),
+});
+const photo = (name: string) =>
+  field({
+    name,
+    type: "image",
+    options: { hotspot: true },
+    fields: [required("alt")],
+  });
+const profiles = field({
+  name: "profiles",
+  title: "Approved public profiles",
+  type: "array",
+  of: [{ type: "url", validation: (r) => r.uri({ scheme: ["https"] }) }],
+  validation: (r) => r.unique(),
+});
+export function previewText(doc: {
+  routeKey?: Key;
+  slug?: { current?: string };
+  title?: string;
+  summary?: string;
+  seo?: { title?: string; description?: string };
+}) {
+  return {
+    ...snippet(doc, "Fractional Devs"),
+    path:
+      doc.routeKey && active.includes(doc.routeKey)
+        ? routes[doc.routeKey].path
+        : slug.safeParse(doc.slug?.current).success
+          ? "/insights/" + doc.slug?.current
+          : "",
+  };
+}
 const link = type({
   name: "link",
   type: "object",
@@ -67,6 +122,13 @@ const link = type({
 });
 const body = type({
   name: "portableText",
+  validation: (r) =>
+    r.custom(
+      (v) =>
+        !v ||
+        headings(v as { style?: string }[]) ||
+        "Start at H2 and do not skip heading levels",
+    ),
   type: "array",
   of: [
     {
@@ -101,7 +163,7 @@ const body = type({
     {
       type: "object",
       name: "figure",
-      fields: [image, required("alt"), required("caption")],
+      fields: [image, decorative, alt, required("caption")],
     },
     {
       type: "object",
@@ -178,7 +240,8 @@ const sections = field({
         title,
         required("text", "text"),
         image,
-        required("alt"),
+        decorative,
+        alt,
         required("caption"),
       ],
     },
@@ -205,7 +268,7 @@ const pages = ["page", "service"].map((name) =>
   type({
     name,
     type: "document",
-    fields: [
+    ...withSeo([
       field({
         name: "routeKey",
         type: "string",
@@ -254,8 +317,7 @@ const pages = ["page", "service"].map((name) =>
       field({ name: "body", type: "portableText" }),
       refs("related", "service", "page"),
       sections,
-      seo,
-    ],
+    ]),
   }),
 );
 export const schemaTypes = [
@@ -265,15 +327,31 @@ export const schemaTypes = [
     name: "seo",
     type: "object",
     fields: [
-      field({ name: "title", type: "string" }),
-      field({ name: "description", type: "text" }),
-      field({ name: "social", type: "image" }),
+      field({
+        name: "title",
+        type: "string",
+        validation: (r) => r.max(60).warning("Check the rendered title length"),
+      }),
+      field({
+        name: "description",
+        type: "text",
+        validation: (r) => r.max(160).warning("Long snippets may be truncated"),
+      }),
+      photo("social"),
       field({
         name: "canonical",
+        hidden: true,
+        readOnly: true,
         type: "url",
         validation: (r) => r.uri({ scheme: ["https"] }),
       }),
-      field({ name: "noindex", type: "boolean" }),
+      field({
+        name: "noindex",
+        initialValue: false,
+        description:
+          "Exclude this document from search and the sitemap when published.",
+        type: "boolean",
+      }),
     ],
   }),
   type({
@@ -281,6 +359,20 @@ export const schemaTypes = [
     type: "document",
     fields: [
       required("name"),
+      photo("logo"),
+      photo("defaultSocial"),
+      profiles,
+      field({
+        name: "locale",
+        type: "string",
+        initialValue: "en_US",
+        options: { list: ["en_US"] },
+      }),
+      field({
+        name: "contactEmail",
+        type: "email",
+        title: "Approved public contact email",
+      }),
       required("cta"),
       refs("nav", "page"),
       refs("footer", "page"),
@@ -291,18 +383,34 @@ export const schemaTypes = [
     type({
       name,
       type: "document",
-      fields: [title, routeSlug, required("description", "text")],
+      fields: [
+        title,
+        routeSlug,
+        required("description", "text"),
+        ...(name === "author"
+          ? [
+              field({ name: "role", type: "string" }),
+              field({
+                name: "expertise",
+                type: "array",
+                of: [{ type: "string" }],
+              }),
+              photo("headshot"),
+              profiles,
+            ]
+          : []),
+      ],
     }),
   ),
   type({
     name: "article",
     type: "document",
-    fields: [
+    ...withSeo([
       title,
       routeSlug,
       required("summary", "text"),
       required("coverTitle"),
-      field({ name: "cover", type: "image", fields: [required("alt")] }),
+      photo("cover"),
       field({
         name: "topics",
         type: "array",
@@ -316,11 +424,15 @@ export const schemaTypes = [
         validation: (r) => r.required(),
       }),
       required("date", "datetime"),
-      field({ name: "updated", type: "datetime" }),
+      field({
+        name: "updated",
+        description: "Only after a substantive revision",
+        type: "datetime",
+        validation: (r) => r.min(r.valueOfField("date")),
+      }),
       required("body", "portableText"),
       refs("services", "service", "page"),
       refs("related", "article"),
-      seo,
-    ],
+    ]),
   }),
 ];

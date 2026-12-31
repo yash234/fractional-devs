@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { evaluate, parse } from "groq-js";
 import { data, active, routes } from "../packages/content";
-import { siteQuery } from "../packages/content/query";
+import { siteQuery, sitemapQuery } from "../packages/content/query";
 import { fixtures } from "../packages/fixtures";
 const ref = (id: string) => ({ _type: "reference", _ref: id, _key: id });
 const { articles, pages, settings } = fixtures;
@@ -37,7 +37,13 @@ const dataset = [
 test("GROQ resolves every page and article reference locally", async () => {
   const result = await evaluate(parse(siteQuery), { dataset });
   const parsed = data.parse(await result.get());
-  assert.deepEqual(parsed.settings, settings);
+  assert.deepEqual(parsed.settings, {
+    ...settings,
+    locale: null,
+    profiles: null,
+    logo: null,
+    defaultSocial: null,
+  });
   assert.deepEqual(
     parsed.pages.map((p) => p.routeKey).sort(),
     active.slice().sort(),
@@ -62,22 +68,27 @@ test("reject collisions, missing content, and gated keys", () => {
     assert.equal(data.safeParse(invalid).success, false);
 });
 import { sitemapEntries } from "../packages/content";
-test("empty in review, no hidden pages or undated articles at release", () => {
-  assert.deepEqual(sitemapEntries(), []);
-  const urls = sitemapEntries({
-    origin: "https://example.com",
-    published: {
-      ...fixtures,
-      pages: pages.map((p) =>
-        p.routeKey === "about" ? { ...p, seo: { noindex: true } } : p,
-      ),
-    },
-    approvedArticles: articles.map((a) => a.slug),
-  });
-  assert.equal(urls.length, 12);
-  assert.ok(
-    !urls.some(({ url }) => url.includes("/about") || url.includes("/work")),
-  );
+const origin = "https://example.com";
+async function urlsFor(records: unknown[]) {
+  const result = await evaluate(parse(sitemapQuery), { dataset: records });
+  return sitemapEntries(origin, await result.get()).map((v) => v.url);
+}
+test("published routes only need a path and no search exclusion", async () => {
+  const service = { _type: "service", routeKey: "aem" };
+  const guide = { _type: "article", slug: { current: "standalone" } };
+  assert.deepEqual(await urlsFor([]), []);
+  for (const doc of [service, guide]) {
+    for (const seo of [undefined, {}, { noindex: false }]) {
+      assert.deepEqual(await urlsFor([{ ...doc, seo }]), [
+        origin +
+          (doc === service
+            ? "/modernize/aem-to-sanity"
+            : "/insights/standalone"),
+      ]);
+    }
+    assert.deepEqual(await urlsFor([{ ...doc, seo: { noindex: true } }]), []);
+  }
+  assert.deepEqual(await urlsFor([{ _type: "page", routeKey: "work" }]), []);
 });
 test("curated sections resolve references while case studies remain private", async () => {
   const decorated = dataset.map((item) =>
@@ -123,4 +134,67 @@ test("curated sections resolve references while case studies remain private", as
     title: "Build",
     services: ["next"],
   });
+});
+
+import { tracker } from "../packages/site/events";
+import { graph } from "../packages/content";
+test("published snapshot follows slug changes, noindex and unpublishing", async () => {
+  const records = dataset.map((d) =>
+    d._id === "about" ? { ...d, seo: { noindex: true } } : d,
+  );
+  const urls = await urlsFor(records);
+  assert.equal(urls.length, 16);
+  assert.ok(urls.includes(origin + "/insights?page=2"));
+  assert.ok(!urls.includes(origin + "/about"));
+  const old = articles[0].slug;
+  const renamed = records.map((d) =>
+    d._id === old ? { ...d, slug: { current: "new-slug" } } : d,
+  );
+  const updated = await urlsFor(renamed);
+  const url = origin + "/insights/new-slug";
+  assert.ok(
+    updated.includes(url) && !updated.includes(origin + "/insights/" + old),
+  );
+  const result = graph(
+    url,
+    settings,
+    [
+      routes.home,
+      routes.insights,
+      { path: "/insights/new-slug", label: "Guide" },
+    ],
+    articles[0],
+  );
+  assert.equal(result["@graph"][1].mainEntityOfPage, url);
+  const removed = await urlsFor(renamed.filter((d) => d._id !== old));
+  assert.ok(
+    !removed.includes(url) && !removed.includes(origin + "/insights?page=2"),
+  );
+});
+test("consent, navigation and server receipt deduplication", () => {
+  const events: Record<string, string>[] = [];
+  const client = tracker((p) => events.push(p));
+  const url = "https://example.com/contact";
+  client.visit(url);
+  client.consent(true);
+  client.visit(url + "?email=private");
+  client.visit(url);
+  client.visit(url);
+  const lead = {
+    event: "generate_lead" as const,
+    accepted: true,
+    receipt: "private",
+  };
+  client.event({ ...lead, accepted: false });
+  client.event(lead);
+  client.event(lead);
+  client.visit("https://example.com/");
+  client.visit(url);
+  client.consent(false);
+  client.visit("https://example.com/");
+  assert.deepEqual(
+    events.map((e) => e.event),
+    ["page_view", "generate_lead", "page_view", "page_view"],
+  );
+  assert.ok(!JSON.stringify(events).includes("private"));
 });

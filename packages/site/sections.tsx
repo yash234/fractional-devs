@@ -1,4 +1,4 @@
-import { href, type Data, type Section } from "@fd/content";
+import { responsive, href, type Data, type Section } from "@fd/content";
 import { Button } from "@fd/ui";
 import { Cards } from "@fd/editorial";
 import { Services, FAQ } from "@fd/marketing";
@@ -34,7 +34,7 @@ export function SectionView({ item, data }: { item: Section; data: Data }) {
             <p>{item.text}</p>
             <figure>
               <img
-                src={item.src}
+                {...responsive(item.src)}
                 alt={item.alt}
                 width={item.width}
                 height={item.height}
