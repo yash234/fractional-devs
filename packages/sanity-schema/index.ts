@@ -2,6 +2,7 @@ import {
   defineField as field,
   defineType as type,
   type ValidationContext,
+  type FieldDefinition,
 } from "sanity";
 import { headings, snippet, active, routes, slug, type Key } from "@fd/content";
 const required = (name: string, kind = "string") =>
@@ -56,6 +57,16 @@ const ready = field({
   group: "search",
 });
 const seo = field({ name: "seo", type: "seo", group: "search" });
+/** Attach the shared SEO tab and release controls to any document. */
+export function withSeo(
+  fields: FieldDefinition[],
+  extraGroups: typeof groups = [],
+) {
+  return {
+    groups: [...extraGroups, ...groups],
+    fields: [...fields, seo, ready],
+  };
+}
 const decorative = field({ name: "decorative", type: "boolean" });
 const alt = field({
   name: "alt",
@@ -266,9 +277,7 @@ const pages = ["page", "service"].map((name) =>
   type({
     name,
     type: "document",
-    groups,
-    fields: [
-      ready,
+    ...withSeo([
       field({
         name: "routeKey",
         type: "string",
@@ -317,8 +326,7 @@ const pages = ["page", "service"].map((name) =>
       field({ name: "body", type: "portableText" }),
       refs("related", "service", "page"),
       sections,
-      seo,
-    ],
+    ]),
   }),
 );
 export const schemaTypes = [
@@ -405,10 +413,8 @@ export const schemaTypes = [
   ),
   type({
     name: "article",
-    groups,
     type: "document",
-    fields: [
-      ready,
+    ...withSeo([
       title,
       routeSlug,
       required("summary", "text"),
@@ -436,7 +442,6 @@ export const schemaTypes = [
       required("body", "portableText"),
       refs("services", "service", "page"),
       refs("related", "article"),
-      seo,
-    ],
+    ]),
   }),
 ];
