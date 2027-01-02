@@ -7,6 +7,12 @@ export default defineConfig({
   timeout: 90000,
   use: { launchOptions: { executablePath: process.env.CHROMIUM } },
   webServer: ["framework", "volt"].map((name, i) => ({
+    env: {
+      CONTENT_MODE: "fixture",
+      SITE_ORIGIN: "https://" + name + ".example.com",
+      ANALYTICS_ENABLED: "true",
+      NEXT_PUBLIC_GTM_ID: "GTM-TEST123",
+    },
     command:
       "pnpm --dir apps/" +
       name +
