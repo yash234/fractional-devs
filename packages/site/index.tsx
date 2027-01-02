@@ -131,12 +131,23 @@ async function lookup({
     }
   }
   const missing = (r?.article ? !article : !page) || invalid;
-  const origin = data === fixtures ? undefined : await requestOrigin(brand);
-  const canonical =
+  const origin = await requestOrigin(brand);
+  const analyticsUrl =
     origin && !missing && !filtered && !(article ?? page)?.seo?.noindex
       ? origin + path + (number > 1 ? "?page=" + number : "")
       : undefined;
-  return { data, path, page, article, missing, number, canonical };
+  // Sample content can exercise GTM without advertising an indexable URL.
+  const canonical = data === fixtures ? undefined : analyticsUrl;
+  return {
+    data,
+    path,
+    page,
+    article,
+    missing,
+    number,
+    canonical,
+    analyticsUrl,
+  };
 }
 export async function metadata(props: Props, brand: Brand): Promise<Metadata> {
   const { article, page, data, missing, number, canonical, path } =
@@ -169,11 +180,12 @@ export async function Site({
   params,
   searchParams,
 }: Props & { brand: Brand }) {
-  const { article, page, data, path, missing, canonical } = await lookup({
-    params,
-    brand,
-    searchParams,
-  });
+  const { article, page, data, path, missing, canonical, analyticsUrl } =
+    await lookup({
+      params,
+      brand,
+      searchParams,
+    });
   if (
     process.env.CONTENT_MODE !== "published" &&
     (path === "/showcase" || path === "/work")
@@ -365,7 +377,7 @@ export async function Site({
         )
       )}
       {id !== "contact" && <CTA label={page?.cta ?? data.settings.cta} />}
-      {canonical && gtm && <Consent url={canonical} id={gtm} />}
+      {analyticsUrl && gtm && <Consent url={analyticsUrl} id={gtm} />}
     </Shell>
   );
 }
